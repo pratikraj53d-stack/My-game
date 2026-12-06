@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Party Games – IMPOSTER &amp; HEADS UP</title>
+  <style>
+    :root {
+      --bg:#07070d; --card:rgba(255,255,255,.06); --border:rgba(255,255,255,.12);
+      --text:#f8fafc; --muted:#94a3b8; --purple:#9333ea; --blue:#2563eb;
+      --cyan:#22d3ee; --pink:#ec4899; --green:#10b981; --red:#f43f5e; --amber:#f59e0b;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;display:flex;justify-content:center;overflow-x:hidden;}
+    .aura{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+    .aura::before,.aura::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;filter:blur(90px);opacity:.24;}
+    .aura::before{background:var(--purple);top:-70px;left:-70px;}
+    .aura::after{background:var(--blue);bottom:-70px;right:-70px;}
+    #app{position:relative;z-index:1;width:100%;max-width:440px;min-height:100dvh;padding:14px;display:flex;flex-direction:column;}
+    .screen{display:flex;flex-direction:column;flex:1;gap:12px;animation:fadeIn .18s ease;}
+    .no-anim .screen{animation:none!important;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    .glass{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;backdrop-filter:blur(12px);}
+    .title-grad{background:linear-gradient(90deg,#c084fc,#f472b6,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:34px;font-weight:900;letter-spacing:-1px;text-align:center;}
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(147,51,234,.2);border:1px solid rgba(168,85,247,.4);color:#d8b4fe;}
+    .btn{width:100%;border:none;border-radius:14px;padding:14px 16px;font-size:15px;font-weight:800;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .1s,opacity .15s;}
+    .btn:active{transform:scale(.98);}
+    .btn:disabled{opacity:.35;cursor:not-allowed;}
+    .btn-primary{background:linear-gradient(90deg,var(--purple),var(--blue));box-shadow:0 6px 20px rgba(147,51,234,.28);}
+    .btn-pink{background:linear-gradient(90deg,#db2777,var(--purple));}
+    .btn-cyan{background:linear-gradient(90deg,var(--blue),#0891b2);}
+    .btn-green{background:linear-gradient(90deg,#10b981,#059669);}
+    .btn-red{background:linear-gradient(90deg,#f43f5e,#dc2626);}
+    .btn-amber{background:linear-gradient(90deg,#f59e0b,#e11d48);}
+    .btn-ghost{background:var(--card);border:1px solid var(--border);color:#e2e8f0;}
+    .btn-sm{padding:8px 11px;font-size:12px;border-radius:10px;width:auto;}
+    .mode-card{border-radius:22px;padding:18px;border:1px solid rgba(255,255,255,.16);color:#fff;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:transform .15s;}
+    .mode-card:active{transform:scale(.98);}
+    .mode-imp{background:linear-gradient(135deg,rgba(147,51,234,.55),rgba(37,99,235,.45));box-shadow:0 12px 28px rgba(147,51,234,.25);}
+    .mode-hu{background:linear-gradient(135deg,rgba(6,182,212,.5),rgba(236,72,153,.45));box-shadow:0 12px 28px rgba(6,182,212,.22);}
+    .row{display:flex;gap:8px;align-items:center;}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+    .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+    input[type="text"]{width:100%;background:rgba(0,0,0,.5);border:1px solid var(--border);border-radius:11px;padding:10px 12px;color:#fff;font-size:14px;outline:none;}
+    input[type="text"]:focus{border-color:#a855f7;}
+    .player-card{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 10px;}
+    .avatar{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+    .chip{border:1px solid var(--border);background:rgba(0,0,0,.35);color:#cbd5e1;border-radius:10px;padding:8px 6px;font-size:12px;font-weight:700;cursor:pointer;text-align:center;}
+    .chip.active{background:linear-gradient(90deg,var(--purple),var(--blue));border-color:transparent;color:#fff;}
+    .chip.cyan-active{background:rgba(34,211,238,.2);border-color:var(--cyan);color:#fff;}
+    .chip:disabled{opacity:.3;cursor:not-allowed;}
+    .center-box{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;}
+    .word-box{width:100%;border-radius:22px;padding:28px 16px;background:linear-gradient(180deg,rgba(147,51,234,.28),rgba(0,0,0,.65));border:1px solid rgba(168,85,247,.5);}
+    .secret-word{font-size:34px;font-weight:900;margin:8px 0;word-break:break-word;}
+    .timer-ring{width:158px;height:158px;border-radius:50%;border:4px solid var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.04);box-shadow:0 0 26px rgba(34,211,238,.2);}
+    .timer-ring.warn{border-color:var(--red);color:#fda4af;}
+    .bar-bg{height:8px;border-radius:999px;background:rgba(0,0,0,.5);overflow:hidden;margin-top:6px;}
+    .bar-fill{height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:999px;}
+    .err{background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.4);color:#fda4af;border-radius:10px;padding:8px 10px;font-size:12px;}
+    .warn-box{background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);color:#fde68a;border-radius:12px;padding:10px;font-size:12px;line-height:1.45;}
+    .role-pill{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;text-transform:uppercase;}
+    .role-imp{background:rgba(244,63,94,.2);color:#fda4af;border:1px solid rgba(244,63,94,.4);}
+    .role-norm{background:rgba(34,211,238,.2);color:#67e8f9;border:1px solid rgba(34,211,238,.4);}
+    .label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;display:block;}
+    .muted{color:var(--muted);font-size:13px;}
+    .sticky-bottom{position:sticky;bottom:0;padding-top:8px;background:linear-gradient(180deg,transparent,var(--bg) 24%);}
+    #confetti{position:fixed;inset:0;pointer-events:none;z-index:40;}
+
+    .hu-stage{
+      position:fixed; inset:0; z-index:20; background:#090d1a;
+      display:flex; flex-direction:column; justify-content:space-between; padding:12px 16px;
+      transition:background .15s;
+    }
+    .hu-stage.rotated{
+      width:100dvh; height:100dvw;
+      top:50%; left:50%; right:auto; bottom:auto;
+      transform:translate(-50%,-50%) rotate(90deg);
+    }
+    .hu-stage.flash-ok{background:#10b981!important;}
+    .hu-stage.flash-pass{background:#f43f5e!important;}
+    .hu-white-card{
+      flex:1; margin:8px 0; border-radius:26px; background:#ffffff; color:#0f172a;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:16px 24px; box-shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+    .hu-stage.flash-ok .hu-white-card,.hu-stage.flash-pass .hu-white-card{background:transparent;color:#fff;box-shadow:none;}
+    .hu-big-word{font-size:clamp(42px,11vw,80px);font-weight:900;line-height:1.1;word-break:break-word;}
+  </style>
+</head>
+<body>
+  <div class="aura"></div>
+  <canvas id="confetti"></canvas>
+  <main id="app"></main>
+
+  <script>
+    /* ===================== 1. SHARED UTILITIES & AUDIO ===================== */
+    const EMOJIS = ['🦊','🐼','🐯','🦁','🐸','🐵','🦉','🐙','🦄','🐝','🦋','🐢','🐬','🐺','🦝','🐨','🐧','🦖','🦚','🦩'];
+    const GRADIENTS = [
+      'linear-gradient(135deg,#a855f7,#4f46e5)',
+      'linear-gradient(135deg,#3b82f6,#06b6d4)',
+      'linear-gradient(135deg,#ec4899,#db2777)',
+      'linear-gradient(135deg,#10b981,#0d9488)',
+      'linear-gradient(135deg,#f59e0b,#ea580c)'
+    ];
+    const loadJSON = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } };
+    const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+    const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+      return a;
+    }
+
+    let audioCtx = null;
+    function tone(type) {
+      if (!state.prefs.sound) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const cfg = {
+          click:[500,360,.06,'sine',.08], reveal:[320,660,.22,'triangle',.14],
+          tick:[880,880,.05,'square',.05], vote:[440,587,.14,'sine',.1],
+          correct:[523,988,.22,'triangle',.18], pass:[300,160,.2,'sawtooth',.1],
+          win:[523,784,.36,'triangle',.16]
+        }[type];
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.type = cfg[3]; osc.frequency.setValueAtTime(cfg[0], now);
+        osc.frequency.exponentialRampToValueAtTime(cfg[1], now + cfg[2]);
+        g.gain.setValueAtTime(cfg[4], now); g.gain.exponentialRampToValueAtTime(.001, now + cfg[2]);
+        osc.connect(g); g.connect(audioCtx.destination); osc.start(now); osc.stop(now + cfg[2]);
+      } catch {}
+    }
+    function buzz(ms) { if (state.prefs.vibration && navigator.vibrate) { try { navigator.vibrate(ms); } catch {} } }
+
+    let confettiRAF = null;
+    function startConfetti() {
+      const canvas = document.getElementById('confetti'); if (!canvas) return;
+      const ctx = canvas.getContext('2d'); canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      const cols = ['#a855f7','#3b82f6','#ec4899','#22d3ee','#facc15','#4ade80'];
+      const pts = Array.from({ length: 80 }, () => ({
+        x: Math.random()*canvas.width, y: Math.random()*-canvas.height, w: 6+Math.random()*6, h: 8+Math.random()*6,
+        vy: 2+Math.random()*3.5, vx: (Math.random()-.5)*2, c: cols[Math.floor(Math.random()*cols.length)]
+      }));
+      const step = () => {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        pts.forEach(p => {
+          p.x += p.vx; p.y += p.vy;
+          if (p.y > canvas.height + 20) { p.y = -20; p.x = Math.random()*canvas.width; }
+          ctx.fillStyle = p.c; ctx.fillRect(p.x,p.y,p.w,p.h);
+        });
+        confettiRAF = requestAnimationFrame(step);
+      };
+      step();
+    }
+    function stopConfetti() {
+      if (confettiRAF) { cancelAnimationFrame(confettiRAF); confettiRAF = null; }
+      const c = document.getElementById('confetti'); if (c) c.getContext('2d')?.clearRect(0,0,c.width,c.height);
+    }
+
+    /* ===================== 2. IMPOSTER DATABASE (480 PAIRS) ===================== */
+    const IMP_CATS = [
+      { id:'food_drinks', name:'Food & Drinks', emoji:'🍕' }, { id:'fruits_vegetables', name:'Fruits & Veg', emoji:'🥭' },
+      { id:'animals', name:'Animals', emoji:'🦁' }, { id:'household_items', name:'Household', emoji:'🛋️' },
+      { id:'school_education', name:'School', emoji:'🎒' }, { id:'technology', name:'Technology', emoji:'💻' },
+      { id:'clothes_fashion', name:'Clothes', emoji:'👕' }, { id:'vehicles', name:'Vehicles', emoji:'🚗' },
+      { id:'sports', name:'Sports', emoji:'🏏' }, { id:'daily_life', name:'Daily Life', emoji:'🪥' },
+      { id:'shopping', name:'Shopping', emoji:'🛍️' }, { id:'places', name:'Places', emoji:'🏙️' },
+      { id:'movies', name:'Movies', emoji:'🎬' }, { id:'jobs', name:'Jobs', emoji:'👨‍⚕️' },
+      { id:'nature', name:'Nature', emoji:'🌿' }, { id:'body_parts', name:'Body Parts', emoji:'🖐️' },
+      { id:'indian_culture', name:'Indian Culture', emoji:'🪔' }, { id:'kitchen_items', name:'Kitchen Items', emoji:'🍳' },
+      { id:'festivals', name:'Festivals', emoji:'🎉' }, { id:'electronics', name:'Electronics', emoji:'🔌' }
+    ];
+    const IMP_RAW = [
+      ['Pizza/Burger|Tea/Coffee|Cake/Pastry|Bread/Bun','Butter/Cheese|Pasta/Noodles|Soup/Stew','Donut/Bagel|Juice/Smoothie|Pancake/Waffle','Samosa/Kachori|Dosa/Idli|Chole/Rajma','Pulao/Biryani|Lassi/Chaas|Roti/Naan','Jalebi/Imarti|Paneer/Tofu','चाय/कॉफी|समोसा/कचौरी','रोटी/पराठा|दाल/कढ़ी','रसगुल्ला/गुलाब जामुन|पुलाव/बिरयानी'],
+      ['Apple/Pear|Orange/Lemon|Banana/Mango|Grapes/Berries','Potato/Sweet Potato|Carrot/Radish|Spinach/Lettuce','Cucumber/Zucchini|Broccoli/Cauliflower|Peach/Plum','Aam/Papita|Pyaz/Lehsun|Kela/Santra','Palak/Methi|Bhindi/Parwal|Matar/Chana','Gobi/Patta Gobi|Lauki/Tori','सेब/नाशपाती|आम/पपीता','आलू/शकरकंद|तरबूज/खरबूजा','खीरा/ककड़ी|गोभी/पत्ता गोभी'],
+      ['Dog/Wolf|Lion/Tiger|Cat/Rabbit|Cow/Buffalo','Horse/Donkey|Deer/Goat|Monkey/Gorilla','Turtle/Tortoise|Alligator/Crocodile|Dolphin/Whale','Sher/Cheetah|Gaay/Bhains|Kutta/Billi','Bandar/Langoor|Saamp/Nevla|Hiran/Bhed','Ullu/Baaz|Kachhua/Magarmach','कुत्ता/भेड़िया|शेर/बाघ','हाथी/गैंडा|मोर/बतख','तितली/पतंगा|कछुआ/मगरमच्छ'],
+      ['Pillow/Cushion|Fan/Cooler|Soap/Shampoo|Bed/Sofa','Curtain/Bedsheet|Table/Desk|Mirror/Glass','Carpet/Doormat|Blanket/Quilt|Candle/Lamp','Balti/Mugga|Jhaadu/Pocha|Pankha/Cooler','Takiya/Gadda|Darwaza/Khidki|Chadar/Kambal','Almari/Locker|Taala/Chaabi','तकिया/गद्दा|पंखा/कूलर','चादर/कंबल|झाड़ू/पोछा','ताला/चाबी|दरवाजा/खिड़की'],
+      ['Pen/Pencil|Notebook/Diary|Book/Magazine|Bag/Pouch','Classroom/Library|Teacher/Principal|Board/Projector','Exam/Quiz|Ruler/Compass|Dictionary/Encyclopedia','Chalk/Marker|Exam/Homework|Copy/Kitab','Uniform/Bag|Bench/Desk|Tuition/Coaching','Scale/Compass|Syllabus/Timetable','कलम/पेंसिल|किताब/कॉपी','शिक्षक/प्रधानाचार्य|कक्षा/पुस्तकालय','परीक्षा/परिणाम|पाठ्यक्रम/समयसारणी'],
+      ['Laptop/Desktop|Smartphone/Tablet|Keyboard/Mouse|Photo/Video','WiFi/Bluetooth|Website/App|Folder/File','Server/Cloud|Router/Modem|Browser/Search Engine','Website/App|Email/Message|Status/Story','Password/OTP|Backup/Download|Link/QR Code','Router/Modem|Software/Hardware','लैपटॉप/कंप्यूटर|मोबाइल/टैबलेट','इंटरनेट/वाईफाई|ईमेल/संदेश','सॉफ्टवेयर/हार्डवेयर|पासवर्ड/ओटीपी'],
+      ['Shirt/T-Shirt|Shoes/Slippers|Hat/Cap|Jeans/Shorts','Jacket/Sweater|Suit/Blazer|Socks/Gloves','Scarf/Shawl|Tie/Bowtie|Sneakers/Loafers','Kurta/Sherwani|Saree/Lehenga|Joota/Chappal','Jeans/Trouser|Chashma/Topi|Dupatta/Shawl','Salwar/Palazzo|Coat/Blazer','कमीज/टी-शर्ट|जूते/चप्पल','साड़ी/सलवार|जैकेट/स्वेटर','दस्ताने/मोज़े|दुपट्टा/शॉल'],
+      ['Car/Jeep|Bus/Train|Bicycle/Scooter|Boat/Ship','Truck/Van|Taxi/Auto|Plane/Helicopter','Ship/Submarine|Tram/Metro|Yacht/Ferry','Auto/Rickshaw|Bike/Scooty|Car/Cab','Truck/Tractor|Bus/Tempo|Train/Metro','Metro/Local Train|Jeep/SUV','कार/जीप|बस/ट्रेन','साइकिल/मोटरसाइकिल|नाव/जहाज','हवाई जहाज/हेलीकॉप्टर|ट्रक/ट्रैक्टर'],
+      ['Cricket/Baseball|Badminton/Tennis|Swimming/Diving|Running/Cycling','Football/Rugby|Hockey/Polo|Boxing/Wrestling','Chess/Checkers|Golf/Billiards|Archery/Shooting','Ludo/Carrom|Bat/Racket|Ball/Shuttle','Kabaddi/Kho-Kho|Cricket/Gully Cricket|Catch/Run Out','Goal/Wicket|Six/Boundary','क्रिकेट/हॉकी|शतरंज/लूडो','कबड्डी/कुश्ती|फुटबॉल/वॉलीबॉल','दौड़/मैराथन|तीरंदाजी/निशानेबाजी'],
+      ['Toothbrush/Comb|Wallet/Purse|Towel/Handkerchief|Watch/Clock','Breakfast/Lunch|Newspaper/Magazine|Shower/Bath','Alarm/Reminder|Habit/Routine|Calendar/Planner','Nahana/Dhona|Nashta/Dinner|Subah/Shaam','Chai Break/Lunch Break|Newspaper/Magazine|Office/Home','Traffic/Jam|Sleep/Nap','कंघी/ब्रश|तौलिया/रुमाल','नाश्ता/दोपहर का खाना|घड़ी/अलार्म','नींद/सपना|अखबार/पत्रिका'],
+      ['Mall/Market|Cash/Card|Bag/Basket|Shop/Store','Discount/Cashback|Price/Budget|Order/Return','Receipt/Invoice|Warranty/Guarantee|Retail/Wholesale','Dukaan/Showroom|Sale/Offer|Sasta/Mehnga','UPI/Credit Card|Parcel/Delivery|Exchange/Return','Bill/Warranty|MRP/Discount','बाजार/मॉल|ग्राहक/दुकानदार','छूट/मुफ्त|नकद/कार्ड','बिल/रसीद|थोक/खुदरा'],
+      ['Hospital/Clinic|Hotel/Restaurant|School/College|Park/Zoo','Beach/River|Village/City|Bank/ATM','Museum/Art Gallery|Airport/Harbour|Desert/Island','Mandir/Gurudwara|Station/Airport|Cafe/Dhaba','Park/Garden|Gaon/Shehar|Market/Bazaar','Hostel/PG|Fort/Palace','गांव/शहर|स्कूल/कॉलेज','अस्पताल/दवाखाना|बगीचा/जंगल','मंदिर/महल|समुद्र/नदी'],
+      ['Actor/Director|Hero/Villain|Song/Dance|Ticket/Seat','Cinema/Theatre|Comedy/Drama|Popcorn/Cold Drink','Trailer/Teaser|Sequel/Remake|Script/Dialogue','Bollywood/Hollywood|Song/Dance|Hero/Heroine','Comedy/Drama|Hit/Flop|Interval/Climax','Sequel/Remake|Trailer/Teaser','सिनेमा/नाटक|गाना/संगीत','अभिनेता/निर्देशक|नायक/खलनायक','कहानी/पटकथा|झलक/प्रचार'],
+      ['Doctor/Nurse|Chef/Waiter|Teacher/Tutor|Driver/Pilot','Lawyer/Judge|Police/Detective|Farmer/Gardener','Architect/Engineer|Journalist/Author|Accountant/Banker','Police/Security Guard|Driver/Conductor|Doctor/Chemist','Tailor/Designer|Halwai/Chef|Barber/Stylist','CA/Banker|Reporter/Anchor','डॉक्टर/नर्स|ड्राइवर/पायलट','किसान/माली|पुलिस/सैनिक','वकील/न्यायाधीश|लेखक/पत्रकार'],
+      ['Sun/Moon|Rain/Snow|Tree/Plant|Flower/Leaf','Mountain/Hill|River/Lake|Wind/Storm','Ocean/Sea|Fog/Mist|Volcano/Earthquake','Baarish/Toofan|Ped/Paudha|Suraj/Chaand','Nadi/Jharna|Pahad/Jangal|Hawa/Aandhi','Dhund/Baadal|Dhoop/Chhaon','सूरज/चांद|नदी/तालाब','बारिश/ओले|फूल/पत्ती','पहाड़/पठार|कोहरा/बादल'],
+      ['Hand/Arm|Eye/Eyebrow|Nose/Mouth|Leg/Foot','Finger/Thumb|Tooth/Tongue|Shoulder/Neck','Ankle/Wrist|Elbow/Knee|Heart/Lungs','Baal/Daadhi|Naak/Kaan|Haath/Pair','Ghutna/Kohni|Ungli/Angootha|Pet/Kamar','Dil/Dimaag|Kandha/Gardan','आंख/कान|हाथ/पैर','उंगली/अंगूठा|दांत/जीभ','कंधा/गर्दन|दिल/दिमाग'],
+      ['Yoga/Meditation|Saree/Kurta|Spice/Herb|Temple/Shrine','Temple/Ashram|Henna/Rangoli|Sitar/Tabla','Classical Dance/Folk Dance|Ayurveda/Naturopathy','Namaste/Pranam|Dhol/Tabla|Aarti/Puja','Mehendi/Alta|Bindi/Sindoor|Kurta/Dhoti','Kathak/Bharatanatyam|Veda/Upanishad','नमस्ते/प्रणाम|ढोल/तबला','मेहंदी/रंगोली|आरती/भजन','योग/प्राणायाम|कथक/भरतनाट्यम'],
+      ['Cup/Glass|Spoon/Fork|Plate/Bowl|Knife/Peeler','Pan/Cooker|Bottle/Flask|Oven/Toaster','Strainer/Grater|Ladle/Spatula|Kettle/Teapot','Tawa/Kadhai|Belan/Chakla|Katori/Thali','Chimta/Chhalni|Cooker/Bhagona|Chamach/Kanta','Mixer/Grinder|Silbatta/Okhli','चम्मच/कांटा|कड़ाही/तवा','कुकर/भगोना|थाली/कटोरी','छलनी/कद्दूकस|बेलन/चकला'],
+      ['Diwali/Dussehra|Holi/Lohri|Christmas/New Year|Birthday/Anniversary','Eid/Ramadan|Easter/Thanksgiving|Carnival/Parade','Solstice/Equinox|Harvest/Spring Festival','Diya/Candle|Rakhi/Bhai Dooj|Holi/Diwali','Rangoli/Toran|Patakhe/Phuljhadi|Mithai/Gift','Garba/Dandiya|Karwa Chauth/Teej','दिवाली/दशहरा|होली/लोहड़ी','राखी/भैया दूज|दीया/मोमबत्ती','रंगोली/तोरण|गरबा/डांडिया'],
+      ['Headphones/Earphones|TV/Monitor|Charger/Power Bank|Torch/Lamp','Camera/Webcam|Fan/AC|Speaker/Soundbar','Printer/Scanner|Inverter/UPS|Projector/Screen','AC/Fridge|Speaker/Mike|Phone/Watch','Pendrive/Memory Card|Charger/Cable|TV/Remote','Inverter/Stabilizer|Router/Repeater','टीवी/मॉनिटर|चार्जर/पावर बैंक','स्पीकर/माइक|फ्रिज/एसी','प्रिंटर/स्कैनर|इनवर्टर/स्टेबलाइजर']
+    ];
+    const IMP_DB = [];
+    const impMeta = [['en','easy'],['en','medium'],['en','hard'],['hinglish','easy'],['hinglish','medium'],['hinglish','hard'],['hi','easy'],['hi','medium'],['hi','hard']];
+    IMP_RAW.forEach((slots, catIdx) => {
+      const category = IMP_CATS[catIdx].id;
+      slots.forEach((str, sIdx) => {
+        const [language, difficulty] = impMeta[sIdx];
+        str.split('|').forEach(p => { const [mainWord, imposterWord] = p.split('/'); IMP_DB.push({ id:`imp-${IMP_DB.length+1}`, category, mainWord, imposterWord, difficulty, language }); });
+      });
+    });
+
+    /* ===================== 3. HEADS UP DATABASE ===================== */
+    const HU_CATS = [
+      { id:'hu_food_drinks', name:'Food & Drinks', emoji:'🍕' }, { id:'hu_fruits_veg', name:'Fruits & Vegetables', emoji:'🥭' },
+      { id:'hu_vegetables', name:'Vegetables', emoji:'🥦' }, { id:'hu_animals', name:'Animals', emoji:'🦁' },
+      { id:'hu_birds', name:'Birds', emoji:'🦜' }, { id:'hu_household', name:'Household Items', emoji:'🛋️' },
+      { id:'hu_school', name:'School & Education', emoji:'🎒' }, { id:'hu_tech', name:'Technology & Gadgets', emoji:'📱' },
+      { id:'hu_clothes', name:'Clothes & Fashion', emoji:'👕' }, { id:'hu_vehicles', name:'Vehicles & Transport', emoji:'🚗' },
+      { id:'hu_sports', name:'Sports & Games', emoji:'🏏' }, { id:'hu_daily_life', name:'Daily Life', emoji:'🪥' },
+      { id:'hu_shopping', name:'Shopping', emoji:'🛍️' }, { id:'hu_places', name:'Places', emoji:'🏙️' },
+      { id:'hu_movies', name:'Movies & Entertainment', emoji:'🎬' }, { id:'hu_jobs', name:'Jobs & Professions', emoji:'👨‍⚕️' },
+      { id:'hu_nature', name:'Nature', emoji:'🌿' }, { id:'hu_body_parts', name:'Body Parts', emoji:'🖐️' },
+      { id:'hu_indian_culture', name:'Indian Culture', emoji:'🪔' }, { id:'hu_festivals', name:'Festivals', emoji:'🎉' },
+      { id:'hu_kitchen', name:'Kitchen Items', emoji:'🍳' }, { id:'hu_electronics', name:'Electronics', emoji:'🔌' },
+      { id:'hu_personalities', name:'Famous Personalities', emoji:'🌟' }, { id:'hu_countries_cities', name:'Countries & Cities', emoji:'🌍' },
+      { id:'hu_brands', name:'Brands', emoji:'🏷️' }, { id:'hu_cartoons', name:'Cartoon Characters', emoji:'🧸' },
+      { id:'hu_social_media', name:'Social Media', emoji:'📸' }, { id:'hu_professions', name:'Professions', emoji:'👩‍🏫' },
+      { id:'hu_relationships', name:'Relationships', emoji:'👨‍👩‍👧' }, { id:'hu_indian_food', name:'Indian Food', emoji:'🍛' }
+    ];
+    const HU_RAW = [
+      ['Pizza|Burger|Coffee|Ice Cream|Pasta|Sandwich|French Fries|Chocolate|Donut|Soup|Milkshake|Pancake|Waffle|Hot Dog|Noodles|Popcorn|Cheese|Butter|Bread|Omelette|Muffin|Salad|Smoothie|Cookie', 'Chai|Cold Drink|Momos|Maggi|Nimbu Pani|Lassi|Pakoda|Bun Maska|Vada Pav|Chaas|Samosa|Jalebi|Pani Puri|Biryani|Dosa|Idli|Chole Bhature|Aloo Paratha|Pav Bhaji|Gulab Jamun|Kachori|Kheer|Dhokla|Halwa', 'चाय|समोसा|पिज़्ज़ा|कॉफी|बर्गर|आइसक्रीम|दूध|जूस|जलेबी|बिरयानी|रोटी|पनीर|लस्सी|पकोड़ा|डोसा|इडली|पाव भाजी|छोले भटूरे|गुलाब जामुन|खीर|कचौरी|पराठा|दाल|चावल'],
+      ['Mango|Apple|Banana|Tomato|Orange|Grapes|Watermelon|Pineapple|Strawberry|Papaya|Guava|Coconut|Pomegranate|Kiwi|Cherry|Peach|Pear|Plum|Lychee|Dragon Fruit|Avocado|Lemon|Fig|Apricot', 'Aam|Tarbooz|Nimbu|Papita|Amrood|Anar|Cheeku|Jamun|Sitaphal|Nariyal|Kela|Santra', 'आम|सेब|केला|टमाटर|अंगूर|तरबूज|अमरूद|संतरा'],
+      ['Potato|Onion|Carrot|Spinach|Cabbage|Cauliflower|Peas|Brinjal|Radish|Cucumber|Pumpkin|Capsicum|Garlic|Ginger|Beetroot|Broccoli|Corn|Mushroom|Turnip|Bitter Gourd|Ladyfinger|Sweet Potato|Celery|Zucchini', 'Bhindi|Gobi|Pyaz|Karela|Aloo|Palak|Lauki|Tori|Matar|Adrak|Baingan|Gajar', 'आलू|प्याज|भिंडी|पालक|गोभी|गाजर|खीरा|मटर'],
+      ['Elephant|Lion|Monkey|Dog|Tiger|Giraffe|Zebra|Bear|Rabbit|Horse|Kangaroo|Panda|Cat|Cow|Goat|Deer|Fox|Wolf|Camel|Hippo|Rhino|Crocodile|Dolphin|Cheetah', 'Hathi|Sher|Bandar|Magarmach|Bhalu|Kutta|Billi|Gaay|Hiran|Lomdi|Bakri|Oont', 'हाथी|शेर|बंदर|कुत्ता|बाघ|हिरण|खरगोश|घोड़ा'],
+      ['Parrot|Peacock|Eagle|Crow|Owl|Pigeon|Sparrow|Duck|Swan|Penguin|Flamingo|Woodpecker|Hawk|Vulture|Ostrich|Kingfisher|Crane|Seagull|Pelican|Hummingbird|Robin|Cuckoo|Rooster|Turkey', 'Tota|Mor|Kabootar|Ullu|Kauwa|Chidiya|Batakh|Baaz|Hans|Koyal|Murga|Giddh', 'तोता|मोर|कबूतर|कौआ|उल्लू|बतख|चिड़िया|हंस'],
+      ['Pillow|Chair|Mirror|Bucket|Sofa|Curtain|Blanket|Bed|Table|Cupboard|Clock|Broom|Lamp|Carpet|Doormat|Towel Rack|Mop|Hanger|Mattress|Cushion|Vase|Stool|Shelf|Ironing Board', 'Kursi|Takiya|Pankha|Almari|Balti|Chadar|Jhaadu|Pocha|Gadda|Taala|Parda|Palang', 'कुर्सी|तकिया|पंखा|शीशा|बिस्तर|चादर|झाड़ू|अलमारी'],
+      ['Notebook|Pencil|Teacher|Blackboard|School Bag|Eraser|Homework|Library|Uniform|Exam|Ruler|Compass|Sharpener|Chalk|Marker|Desk|Principal|Timetable|Report Card|Globe|Calculator|Dictionary|Lunchbox|Projector', 'Kitab|Copy|Tuition|Chalk|Duster|Principal|Bench|Break Time|Report Card|Pen|Basta|Pariksha', 'किताब|पेंसिल|शिक्षक|स्कूल|परीक्षा|बस्ता|कलम|कक्षा'],
+      ['Smartphone|Laptop|Charger|Earphones|Keyboard|Mouse|Tablet|Smartwatch|Webcam|Router|Bluetooth|Printer|Drone|VR Headset|Power Bank|USB Drive|Speakers|Microphone|Smart TV|Gamepad|Scanner|Hard Drive|Modem|Touchscreen', 'WiFi|Power Bank|Pendrive|Screenshot|Hotspot|Memory Card|Selfie Stick|Data Cable|Sim Card|App|Laptop|Charger', 'मोबाइल|लैपटॉप|चार्जर|कैमरा|इंटरनेट|कंप्यूटर|हेडफोन|स्क्रीन'],
+      ['Shirt|Jeans|Shoes|Jacket|Sweater|Socks|T-Shirt|Cap|Sunglasses|Belt|Scarf|Raincoat|Hoodie|Shorts|Skirt|Dress|Blazer|Tie|Gloves|Boots|Sandals|Watch|Earrings|Bracelet', 'Kurta|Saree|Chappal|Chashma|Lehenga|Dupatta|Pajama|Sherwani|Topi|Joota|Moze|Kameez', 'कमीज|साड़ी|जूते|चश्मा|टोपी|जैकेट|कपड़े|दस्ताने'],
+      ['Bicycle|Train|Airplane|Bus|Car|Motorcycle|Helicopter|Boat|Submarine|Ambulance|Truck|Taxi|Scooter|Van|Tractor|Metro|Ferry|Cruise Ship|Rocket|Fire Engine|Police Car|Jeep|Yacht|Tram', 'Auto Rickshaw|Scooty|Metro|Tractor|Tempo|Local Train|Cab|Cycle|Jeep|Rickshaw|Bike|Naav', 'साइकिल|ट्रेन|ऑटो|हवाई जहाज|कार|बस|नाव|ट्रक'],
+      ['Cricket|Football|Chess|Badminton|Tennis|Basketball|Hockey|Boxing|Swimming|Cycling|Golf|Archery|Volleyball|Baseball|Table Tennis|Wrestling|Running|Skating|Bowling|Carrom|Ludo|Snooker|Karate|Gymnastics', 'Ludo|Carrom|Kabaddi|Gully Cricket|Kho-Kho|Kite Flying|Pithoo|Antakshari|Bat|Wicket|Chakka|Goal', 'क्रिकेट|शतरंज|कबड्डी|फुटबॉल|लूडो|हॉकी|तैराकी|कुश्ती'],
+      ['Toothbrush|Towel|Wallet|Umbrella|Soap|Comb|Keychain|Water Bottle|Alarm Clock|Newspaper|Slippers|Spectacles|Toothpaste|Shampoo|Mirror|Perfume|Backpack|Lunchbox|Charger|Calendar|Keys|Pillow|Coffee Mug|Headphones', 'Nashta|Chabi|Traffic|Sabun|Kanga|Rumaal|Dhoop|Chai Time|Tiffin|Nahaana|Chappal|Akhbaar', 'ब्रश|तौलिया|बटुआ|छाता|साबुन|कंघी|चाबी|घड़ी'],
+      ['Discount|Market|Receipt|Mall|Shopping Bag|Cashier|Price Tag|Wallet|Credit Card|Barcode|Trolley|Gift Wrap|Counter|Trial Room|Sale|Coupon|Cash|Return|Delivery|Parcel|Shopkeeper|Customer|Showroom|Invoice', 'Sale|UPI|Parcel|Dukaan|Bazaar|Sasta|Mehnga|Bargain|Bill|Exchange|Grahak|Offer', 'बाजार|छूट|बिल|मॉल|दुकान|ग्राहक|पैसे|थैला'],
+      ['Temple|Hospital|Beach|Airport|Library|Museum|Park|Cinema Hall|Zoo|Railway Station|Hotel|Supermarket|School|Restaurant|Bakery|Gym|Stadium|Bank|Post Office|Garden|Mountain|Village|Island|Bridge', 'Dhaba|Garden|Hostel|Mandir|Bazaar|Gaon|Station|Bus Stand|Chauk|Mela|Shehar|Ghat', 'मंदिर|अस्पताल|स्टेशन|बाग|बाजार|शहर|गांव|समुद्र'],
+      ['Actor|Director|Popcorn|Comedy|Hero|Villain|Cinema|Trailer|Song|Dance|Stunt|Oscar|Action|Horror|Romance|Script|Camera|Makeup|Ticket|Interval|Climax|Sequel|Concert|Magic Show', 'Bollywood|Interval|Climax|Dialogues|Action|Flop|Superhit|Heroine|Shooting|Ticket|Gaana|Trailer', 'अभिनेता|सिनेमा|गाना|कॉमेडी|हीरो|नाच|कहानी|टिकट'],
+      ['Doctor|Pilot|Chef|Police|Firefighter|Farmer|Dentist|Astronaut|Scientist|Soldier|Judge|Nurse|Driver|Tailor|Barber|Mechanic|Painter|Plumber|Carpenter|Waiter|Magician|Guard|Baker|Postman', 'Driver|Tailor|Barber|Mechanic|Halwai|Watchman|Postman|Painter|Plumber|Electrician|Kisan|Darzi', 'डॉक्टर|पुलिस|पायलट|रसोइया|किसान|नर्स|सैनिक|वकील'],
+      ['Rainbow|Mountain|River|Sun|Moon|Waterfall|Forest|Ocean|Cloud|Lightning|Volcano|Desert|Tree|Flower|Rain|Snow|Wind|Island|Lake|Valley|Star|Sunrise|Sunset|Earthquake', 'Baarish|Toofan|Jharna|Chand|Suraj|Pahad|Nadi|Hawa|Ped|Dhoop|Baadal|Dhund', 'इंद्रधनुष|पहाड़|नदी|सूरज|चांद|बारिश|जंगल|बादल'],
+      ['Eyes|Hand|Nose|Heart|Ear|Finger|Knee|Shoulder|Tongue|Brain|Foot|Elbow|Hair|Neck|Thumb|Ankle|Wrist|Lips|Teeth|Forehead|Cheek|Chin|Back|Stomach', 'Ghutna|Kaan|Daant|Dimaag|Baal|Kamar|Haath|Pair|Gardan|Angootha|Kohni|Ungli', 'आंख|हाथ|नाक|दिल|कान|पैर|दांत|दिमाग'],
+      ['Namaste|Yoga|Rangoli|Tabla|Ayurveda|Lotus|Turban|Incense|Garland|Sitar|Bangles|Lantern|Temple|Henna|Saree|Kurta|Spices|Flute|Dholak|Folk Dance|Meditation|Chariot|Handicraft|Conch Shell', 'Mehendi|Aarti|Dhol|Bindi|Puja|Prasad|Saree|Dhoti|Tilak|Sangeet|Namaste|Tabla', 'नमस्ते|योग|रंगोली|तबला|मेहंदी|आरती|पूजा|ढोल'],
+      ['Diwali|Holi|Eid|Christmas|New Year|Halloween|Thanksgiving|Easter|Navratri|Baisakhi|Pongal|Onam|Dussehra|Rakhi|Ganesh Chaturthi|Lohri|Janmashtami|Makar Sankranti|Karwa Chauth|Valentine Day|Mothers Day|Independence Day|Republic Day|Carnival', 'Rakhi|Garba|Diya|Patakhe|Janmashtami|Lohri|Karwa Chauth|Bhai Dooj|Dussehra|Ganesh Chaturthi|Diwali|Holi', 'दिवाली|होली|ईद|राखी|दशहरा|लोहड़ी|दीया|मिठाई'],
+      ['Spoon|Frying Pan|Knife|Kettle|Fork|Bowl|Plate|Oven|Toaster|Blender|Apron|Cutting Board|Ladle|Spatula|Grater|Strainer|Rolling Pin|Pressure Cooker|Tray|Mug|Bottle|Peeler|Whisk|Saucepan', 'Tawa|Belan|Cooker|Kadhai|Chakla|Chimta|Chhalni|Katori|Thali|Chamach|Bhagona|Silbatta', 'चम्मच|तवा|कड़ाही|बेलन|कुकर|थाली|कटोरी|चाकू'],
+      ['Television|Refrigerator|Camera|Speaker|Microwave|Air Conditioner|Washing Machine|Iron|Vacuum Cleaner|Hair Dryer|Projector|Fan|Mixer|Toaster|Geyser|Inverter|Bulb|Tube Light|Remote|Headphones|Smartwatch|Printer|Torch|Radio', 'AC|Mixer|Inverter|Pendrive|Cooler|Heater|Grinder|Stabilizer|Tube Light|Remote|Fridge|TV', 'टीवी|फ्रिज|स्पीकर|एसी|पंखा|मिक्सर|कैमरा|रिमोट'],
+      ['Virat Kohli|MS Dhoni|APJ Abdul Kalam|Mahatma Gandhi|Albert Einstein|Elon Musk|Lionel Messi|Cristiano Ronaldo|Taylor Swift|Michael Jackson|Walt Disney|Nelson Mandela|Sachin Tendulkar|Shah Rukh Khan|Amitabh Bachchan|Lata Mangeshkar|Steve Jobs|Bill Gates|Marie Curie|Isaac Newton|Mother Teresa|Usain Bolt|Roger Federer|Narendra Modi', 'Shah Rukh Khan|Sachin Tendulkar|Lata Mangeshkar|Narendra Modi|Amitabh Bachchan|Salman Khan|Arijit Singh|Kapil Sharma|Neeraj Chopra|PV Sindhu|Rohit Sharma|Hardik Pandya', 'महात्मा गांधी|विराट कोहली|सचिन तेंदुलकर|अमिताभ बच्चन|महेंद्र सिंह धोनी|शाहरुख खान|लता मंगेशकर|नरेंद्र मोदी'],
+      ['India|Mumbai|Delhi|London|Paris|New York|Tokyo|Dubai|Sydney|Singapore|Egypt|Switzerland|Italy|Japan|Brazil|Australia|Canada|Germany|Jaipur|Goa|Bengaluru|Kolkata|Agra|Kashmir', 'Jaipur|Goa|Bengaluru|Kolkata|Chennai|Agra|Manali|Shimla|Kashmir|Varanasi|Mumbai|Delhi', 'भारत|दिल्ली|मुंबई|लंदन|पेरिस|दुबई|जयपुर|गोवा'],
+      ['Apple|Nike|Google|Tata|Amazon|Samsung|Coca-Cola|McDonalds|Netflix|Adidas|Sony|Toyota|Amul|Zomato|Flipkart|Microsoft|BMW|Ferrari|Puma|Pepsi|Starbucks|Honda|Instagram|YouTube', 'Amul|Zomato|Flipkart|Parle-G|Swiggy|Jio|Paytm|Maggi|Haldirams|Bata|Tata|Fevicol', 'अमूल|टाटा|गूगल|एप्पल|फ्लिपकार्ट|जोमैटो|जियो|सैमसंग'],
+      ['Mickey Mouse|Tom & Jerry|Pikachu|Spider-Man|Batman|Superman|SpongeBob|Elsa|Donald Duck|Scooby-Doo|Popeye|Minions|Doraemon|Shinchan|Chhota Bheem|Motu Patlu|Ben 10|Mr Bean|Bugs Bunny|Winnie the Pooh|Cinderella|Aladdin|Simba|Kung Fu Panda', 'Chhota Bheem|Doraemon|Shinchan|Motu Patlu|Shaktimaan|Nobita|Kalia|Raju|Oggy|Ben 10|Chutki|Dholu Bholu', 'छोटा भीम|डोरेमोन|टॉम एंड जेरी|मिकी माउस|शिनचैन|स्पाइडर-मैन|बैटमैन|पिकाचू'],
+      ['Instagram|YouTube|WhatsApp|Selfie|Hashtag|Emoji|Notification|Profile|Podcast|Comment|Like|Share|Subscribe|Reels|Shorts|Live Stream|Filter|Story|Trending|Viral|Follower|Meme|Vlog|Tag', 'Reels|Viral|Subscriber|Trending|Status|Meme|Vlog|Influencer|Filter|Story|Selfie|Like', 'इंस्टाग्राम|यूट्यूब|व्हाट्सएप|सेल्फी|रील्स|वीडियो|लाइक|शेयर'],
+      ['Engineer|Lawyer|Architect|Journalist|Professor|Dentist|Accountant|Photographer|Scientist|Pharmacist|Librarian|Astronomer|Teacher|Designer|Banker|Writer|Consultant|Manager|Veterinarian|Surgeon|Electrician|Economist|Coach|Interpreter', 'Banker|Teacher|Designer|CA|Reporter|Actor|Writer|Coach|Consultant|Manager|Vakeel|Patrakar', 'इंजीनियर|वकील|शिक्षक|पत्रकार|वैज्ञानिक|अभिनेता|लेखक|प्रोफेसर'],
+      ['Mother|Brother|Best Friend|Cousin|Father|Sister|Grandfather|Grandmother|Uncle|Aunt|Neighbor|Classmate|Teammate|Roommate|Husband|Wife|Son|Daughter|Nephew|Niece|Teacher|Mentor|Partner|Childhood Friend', 'Mummy|Papa|Chacha|Dadi|Nana|Nani|Bhaiya|Didi|Bhabhi|Mama|Dost|Mausi', 'माँ|भाई|दोस्त|दादी|पिता|बहन|नाना|चाचा'],
+      ['Samosa|Jalebi|Biryani|Roti|Butter Chicken|Naan|Pakora|Lassi|Kheer|Idli|Upma|Dosa|Pani Puri|Chole Bhature|Aloo Paratha|Pav Bhaji|Rajma Chawal|Dhokla|Dal Makhani|Gulab Jamun|Rasmalai|Paneer Tikka|Vada Pav|Kachori', 'Pani Puri|Chole Bhature|Masala Dosa|Gulab Jamun|Aloo Paratha|Pav Bhaji|Rajma Chawal|Dhokla|Dal Makhani|Rasmalai|Samosa|Jalebi', 'समोसा|जलेबी|बिरयानी|रोटी|पानी पूरी|छोले भटूरे|डोसा|गुलाब जामुन']
+    ];
+    const HU_DB = [];
+    HU_RAW.forEach(([enStr, hlStr, hiStr], catIdx) => {
+      const category = HU_CATS[catIdx].id;
+      const pushList = (str, language) => {
+        const list = str.split('|');
+        const c1 = Math.ceil(list.length / 3), c2 = Math.ceil((2 * list.length) / 3);
+        list.forEach((word, i) => {
+          const difficulty = i < c1 ? 'easy' : i < c2 ? 'medium' : 'hard';
+          HU_DB.push({ id:`hu-${HU_DB.length+1}`, word, category, language, difficulty });
+        });
+      };
+      pushList(enStr, 'en'); pushList(hlStr, 'hinglish'); pushList(hiStr, 'hi');
+    });
+
+    /* ===================== 4. STATE ===================== */
+    const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const state = {
+      screen: 'HOME',
+      prefs: Object.assign({ sound: true, vibration: true, animations: true }, loadJSON('imp_prefs', {})),
+      showAdvanced: false, showCatPicker: false,
+      config: Object.assign({ categoryMode:'random', selectedCategories:[], difficulty:'mixed', imposterCount:1, language:'en', totalRounds:1, discussionSeconds:60 }, loadJSON('imp_cfg', {})),
+      players: loadJSON('imp_names', ['Rahul', 'Aman', 'Rohit', 'Vikas']).map((name, i) => ({ id:'p-'+i, name, emoji:EMOJIS[i%EMOJIS.length], grad:GRADIENTS[i%GRADIENTS.length], alive:true })),
+      error: '', editingId: null, usedPairIds: [], pair: null, assignments: {}, firstSpeaker: '',
+      round: 1, matchStart: 0, revealIdx: 0, revealStep: 'HANDOFF', autoHideSec: 5, wordHidden: false,
+      discLeft: 60, discPaused: false, voterIdx: 0, voteStep: 'HANDOFF', selectedTarget: null,
+      votes: {}, revoteIds: null, revoteCount: 0, tallies: [], isTie: false, elimId: null,
+      finalGuessText: '', guessCheckMode: false, result: null,
+
+      hu: Object.assign({
+        selectedCats: ['hu_food_drinks','hu_indian_food','hu_animals'],
+        catSearch: '', language: 'en', difficulty: 'mixed',
+        timerSeconds: 60, wordLimit: 'unlimited',
+        invertTilt: false, threshold: 2.6, foreheadRotate: true
+      }, loadJSON('hu_cfg', {})),
+      huPlayers: loadJSON('hu_players', ['Rahul', 'Aman', 'Rohit']),
+      huTurnIdx: 0, huScores: [], huDeck: [], huUsedIds: [], huWordIdx: 0, huCorrect: 0, huPass: 0,
+      huPrepSec: 3, huRoundActive: false, huEndTime: 0, huRoundStartMs: 0, huLastWarningSec: -1,
+      huFlash: '', huSensorStatus: 'idle', huSensorReceiving: false, huSensorEvents: 0, huSensorMode: 'none',
+      huLastZ: 0, huBaselineZ: 0, huBaselineBeta: 90, huBaselineGamma: 90
+    };
+
+    let autoHideTimer = null, discTimer = null, huTimerInt = null, huPrepInt = null, huLock = false;
+    function clearAllTimers() {
+      if (autoHideTimer) { clearInterval(autoHideTimer); autoHideTimer = null; }
+      if (discTimer) { clearInterval(discTimer); discTimer = null; }
+      if (huTimerInt) { clearInterval(huTimerInt); huTimerInt = null; }
+      if (huPrepInt) { clearInterval(huPrepInt); huPrepInt = null; }
+    }
+
+    /* ===================== 5. MOTION GESTURE CONTROLLER ===================== */
+    const MotionController = (() => {
+      let listening = false, hasZSample = false, smoothZ = 0, smoothBeta = 90, smoothGamma = 90;
+      let waitNeutral = false, cooldownUntil = 0, accelSensor = null;
+      let onDetect = null, onLive = null;
+
+      function wrapDelta(curr, base) { return ((curr - base + 540) % 360) - 180; }
+
+      function markDataArrived(mode) {
+        state.huSensorEvents++;
+        state.huSensorMode = mode;
+        if (!state.huSensorReceiving) {
+          state.huSensorReceiving = true;
+          const fb = document.getElementById('hu-fallback-bar');
+          if (fb) fb.style.display = 'none';
+          const badge = document.getElementById('hu-live-badge');
+          if (badge) badge.textContent = '🟢 TILT GESTURE ACTIVE · DOWN = ✓ · UP = →';
+        }
+      }
+
+      function processGravityZ(rawZ, rawX, rawY, mode) {
+        if (rawZ === null || rawZ === undefined || Number.isNaN(rawZ)) return;
+        // Auto-normalize if hardware reports in g-units (-1..+1) instead of m/s^2 (-9.8..+9.8)
+        const mag = Math.sqrt((rawX || 0) ** 2 + (rawY || 0) ** 2 + rawZ ** 2);
+        const z = (mag > 0.2 && mag < 2.5) ? rawZ * 9.8 : rawZ;
+
+        markDataArrived(mode);
+        if (!hasZSample) { smoothZ = z; hasZSample = true; }
+        else smoothZ = smoothZ * 0.6 + z * 0.4;
+        state.huLastZ = smoothZ;
+
+        const rawDelta = smoothZ - state.huBaselineZ;
+        let downScore = isIOSDevice ? rawDelta : -rawDelta;
+        if (state.hu.invertTilt) downScore = -downScore;
+        processScore(downScore);
+      }
+
+      function handleMotion(e) {
+        if (!listening) return;
+        const g = e.accelerationIncludingGravity;
+        if (!g || g.z === null || g.z === undefined) return;
+        processGravityZ(g.z, g.x, g.y, 'devicemotion');
+      }
+
+      function handleOrient(e) {
+        if (!listening || ['devicemotion','accelerometer'].includes(state.huSensorMode)) return;
+        if (e.beta === null && e.gamma === null) return;
+        markDataArrived('orientation');
+        if (e.beta !== null) smoothBeta = smoothBeta * 0.65 + e.beta * 0.35;
+        if (e.gamma !== null) smoothGamma = smoothGamma * 0.65 + e.gamma * 0.35;
+        const dBeta = wrapDelta(smoothBeta, state.huBaselineBeta);
+        const dGamma = wrapDelta(smoothGamma, state.huBaselineGamma);
+        const primary = Math.abs(dBeta) >= Math.abs(dGamma) ? dBeta : dGamma;
+        let downScore = (primary / 90) * 9.8;
+        if (state.hu.invertTilt) downScore = -downScore;
+        processScore(downScore);
+      }
+
+      function processScore(score) {
+        const thresh = state.hu.threshold, neutralBand = thresh * 0.45;
+        const zone = score >= thresh ? 'DOWN' : score <= -thresh ? 'UP' : 'NEUTRAL';
+        if (onLive) onLive(score, zone);
+        if (!state.huRoundActive || !onDetect) return;
+        const now = Date.now();
+        if (waitNeutral) { if (Math.abs(score) <= neutralBand) waitNeutral = false; return; }
+        if (now < cooldownUntil) return;
+        if (zone === 'DOWN') { waitNeutral = true; cooldownUntil = now + 750; onDetect('correct'); }
+        else if (zone === 'UP') { waitNeutral = true; cooldownUntil = now + 750; onDetect('pass'); }
+      }
+
+      async function requestAndStart() {
+        const hasAny = ('DeviceMotionEvent' in window) || ('DeviceOrientationEvent' in window) || ('Accelerometer' in window);
+        if (!hasAny) { state.huSensorStatus = 'unsupported'; return false; }
+        try {
+          if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+            if (await DeviceMotionEvent.requestPermission() !== 'granted') { state.huSensorStatus = 'denied'; return false; }
+          }
+          if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+            if (await DeviceOrientationEvent.requestPermission() !== 'granted') { state.huSensorStatus = 'denied'; return false; }
+          }
+          startListening(); state.huSensorStatus = 'granted'; return true;
+        } catch { state.huSensorStatus = 'denied'; return false; }
+      }
+
+      function startListening() {
+        stopListening();
+        listening = true;
+        window.addEventListener('devicemotion', handleMotion);
+        window.addEventListener('deviceorientation', handleOrient);
+        if ('Accelerometer' in window) {
+          try {
+            accelSensor = new Accelerometer({ frequency: 30 });
+            accelSensor.addEventListener('reading', () => {
+              if (!listening || state.huSensorMode === 'devicemotion') return;
+              processGravityZ(accelSensor.z, accelSensor.x, accelSensor.y, 'accelerometer');
+            });
+            accelSensor.start();
+          } catch {}
+        }
+      }
+
+      function stopListening() {
+        listening = false;
+        window.removeEventListener('devicemotion', handleMotion);
+        window.removeEventListener('deviceorientation', handleOrient);
+        if (accelSensor) { try { accelSensor.stop(); } catch {} accelSensor = null; }
+      }
+
+      function calibrateNeutral() {
+        state.huBaselineZ = Math.abs(smoothZ) < 6.5 ? smoothZ : 0;
+        state.huBaselineBeta = smoothBeta; state.huBaselineGamma = smoothGamma;
+        waitNeutral = false; cooldownUntil = Date.now() + 250;
+      }
+      function setCallbacks(detectCb, liveCb) { onDetect = detectCb; onLive = liveCb; }
+      return { requestAndStart, startListening, stopListening, calibrateNeutral, setCallbacks };
+    })();
+
+    /* ===================== 6. ROUTER & LIFECYCLE ===================== */
+    function setScreen(next) {
+      clearAllTimers(); stopConfetti();
+      if (!['HU_SENSOR','HU_COUNTDOWN','HU_GAME'].includes(next)) MotionController.stopListening();
+      state.screen = next; state.error = ''; render();
+      if (next === 'DISCUSSION') startDiscussionTimer();
+      if (next === 'RESULTS' && state.prefs.animations) startConfetti();
+      if (next === 'HU_RESULTS' && state.prefs.animations) {
+        const last = state.huScores[state.huScores.length - 1];
+        if (last && (last.correct >= 4 || last.accuracy >= 50)) startConfetti();
+      }
+    }
+    function togglePref(k) { state.prefs[k] = !state.prefs[k]; saveJSON('imp_prefs', state.prefs); tone('click'); render(); }
+
+    window.addEventListener('resize', () => { if (['HU_COUNTDOWN','HU_GAME'].includes(state.screen)) render(); });
+    window.addEventListener('beforeunload', e => {
+      if (['REVEAL','DISCUSSION','VOTING','VOTE_RESULTS','FINAL_GUESS','HU_GAME'].includes(state.screen)) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    /* ===================== 7. HEADS UP ENGINE ===================== */
+    function buildHeadsUpDeck() {
+      let pool = HU_DB.filter(w => state.hu.selectedCats.includes(w.category));
+      if (!pool.length) pool = HU_DB;
+      const lang = state.hu.language, diff = state.hu.difficulty;
+      const langPool = pool.filter(w => lang === 'all' || w.language === lang);
+      const exactPool = diff === 'mixed' ? langPool : langPool.filter(w => w.difficulty === diff);
+
+      const seen = new Set(), ordered = [];
+      const addUnique = (arr) => shuffle(arr).forEach(w => {
+        const k = w.word.toLowerCase();
+        if (!seen.has(k)) { seen.add(k); ordered.push(w); }
+      });
+      addUnique(exactPool);
+      if (ordered.length < 24) addUnique(langPool);
+      if (ordered.length < 12) addUnique(pool);
+
+      let fresh = ordered.filter(w => !state.huUsedIds.includes(w.id));
+      if (fresh.length < 5) {
+        const poolIds = new Set(ordered.map(w => w.id));
+        state.huUsedIds = state.huUsedIds.filter(id => !poolIds.has(id));
+        fresh = ordered;
+      }
+      const limit = state.hu.wordLimit === '10' ? 10 : state.hu.wordLimit === '20' ? 20 : state.hu.wordLimit === 'random' ? 15 : fresh.length;
+      return fresh.slice(0, Math.min(limit, fresh.length));
+    }
+
+    async function openHeadsUpSensorScreen() {
+      await MotionController.requestAndStart();
+      setScreen('HU_SENSOR');
+      setTimeout(() => { MotionController.calibrateNeutral(); }, 250);
+    }
+
+    async function beginHeadsUpCountdown() {
+      if (!state.hu.selectedCats.length) { state.error = 'Select at least 1 category.'; return render(); }
+      tone('click');
+      await MotionController.requestAndStart();
+      try { if (screen.orientation?.lock) screen.orientation.lock('landscape').catch(() => {}); } catch {}
+      state.huPrepSec = 3;
+      setScreen('HU_COUNTDOWN');
+      tone('tick');
+      huPrepInt = setInterval(() => {
+        state.huPrepSec--;
+        if (state.huPrepSec > 0) {
+          tone('tick');
+          const el = document.getElementById('hu-prep-num');
+          if (el) el.textContent = String(state.huPrepSec);
+        } else {
+          clearInterval(huPrepInt); huPrepInt = null;
+          launchHeadsUpRound();
+        }
+      }, 1000);
+    }
+
+    function launchHeadsUpRound() {
+      if (state.huSensorStatus === 'granted') MotionController.calibrateNeutral();
+      state.huDeck = buildHeadsUpDeck();
+      if (state.huDeck[0]) state.huUsedIds.push(state.huDeck[0].id);
+      state.huWordIdx = 0; state.huCorrect = 0; state.huPass = 0;
+      state.huRoundActive = true; state.huLastWarningSec = -1; state.huFlash = ''; huLock = false;
+      const now = Date.now();
+      state.huEndTime = now + state.hu.timerSeconds * 1000;
+      state.huRoundStartMs = now;
+      tone('reveal'); buzz(30);
+      setScreen('HU_GAME');
+      huTimerInt = setInterval(() => {
+        if (!state.huRoundActive) return;
+        const remMs = state.huEndTime - Date.now();
+        const remSec = Math.max(0, Math.ceil(remMs / 1000));
+        const clk = document.getElementById('hu-clock');
+        if (clk) {
+          const m = Math.floor(remSec / 60), s = remSec % 60;
+          clk.textContent = `${m}:${String(s).padStart(2,'0')}`;
+          if (remSec <= 5) clk.style.color = '#fda4af';
+        }
+        if (remSec <= 5 && remSec > 0 && state.huLastWarningSec !== remSec) { state.huLastWarningSec = remSec; tone('tick'); }
+        if (remMs <= 0) endHeadsUpRound();
+      }, 120);
+    }
+
+    function recordHeadsUpAnswer(type) {
+      if (!state.huRoundActive || huLock) return;
+      huLock = true;
+      if (type === 'correct') { state.huCorrect++; state.huFlash = 'ok'; tone('correct'); buzz(35); }
+      else { state.huPass++; state.huFlash = 'pass'; tone('pass'); buzz([20,30,20]); }
+      render();
+
+      setTimeout(() => {
+        state.huFlash = '';
+        if (!state.huRoundActive) return;
+        state.huWordIdx++;
+        if (state.huWordIdx >= state.huDeck.length) {
+          if (state.hu.wordLimit === 'unlimited') { state.huDeck = buildHeadsUpDeck(); state.huWordIdx = 0; }
+          else { endHeadsUpRound(); return; }
+        }
+        if (state.huDeck[state.huWordIdx]) state.huUsedIds.push(state.huDeck[state.huWordIdx].id);
+        huLock = false;
+        render();
+      }, 500);
+    }
+
+    function endHeadsUpRound() {
+      if (!state.huRoundActive && state.screen !== 'HU_COUNTDOWN') return;
+      state.huRoundActive = false; state.huFlash = '';
+      clearAllTimers(); MotionController.stopListening();
+      try { if (screen.orientation?.unlock) screen.orientation.unlock(); } catch {}
+      tone('win'); buzz([40,50,80]);
+      const attempted = state.huCorrect + state.huPass;
+      const accuracy = attempted ? Math.round((state.huCorrect / attempted) * 100) : 0;
+      const duration = Math.min(state.hu.timerSeconds, Math.max(1, Math.round((Date.now() - state.huRoundStartMs) / 1000)));
+      state.huScores.push({ name: state.huPlayers[state.huTurnIdx] || 'Player 1', correct: state.huCorrect, pass: state.huPass, attempted, accuracy, duration });
+      setScreen('HU_RESULTS');
+    }
+
+    /* ===================== 8. IMPOSTER ENGINE ===================== */
+    function impCatInfo(id) { return IMP_CATS.find(c => c.id === id) || { name: id, emoji: '🎯' }; }
+    function maxImposters(count) { return count < 3 ? 1 : Math.max(1, Math.min(3, Math.floor((count - 1) / 2))); }
+    function pickImposterPair() {
+      let cats = IMP_CATS.map(c => c.id);
+      if (state.config.categoryMode === 'custom' && state.config.selectedCategories.length) cats = state.config.selectedCategories;
+      let pool = IMP_DB;
+      if (state.config.categoryMode !== 'all') pool = IMP_DB.filter(w => w.category === shuffle(cats)[0]);
+      const lang = state.config.language, diff = state.config.difficulty;
+      const tiers = diff === 'mixed'
+        ? [pool.filter(w => w.language === lang), pool]
+        : [pool.filter(w => w.language === lang && w.difficulty === diff), pool.filter(w => w.language === lang), pool.filter(w => w.difficulty === diff), pool];
+      for (const tier of tiers) {
+        const fresh = tier.filter(w => !state.usedPairIds.includes(w.id));
+        if (fresh.length) return shuffle(fresh)[0];
+      }
+      const poolIds = new Set(pool.map(w => w.id));
+      state.usedPairIds = state.usedPairIds.filter(id => !poolIds.has(id));
+      return shuffle(tiers.find(t => t.length) || pool)[0];
+    }
+    function startImposterMatch() {
+      if (state.players.length < 3) { state.error = 'Add at least 3 players first.'; return render(); }
+      if (state.config.categoryMode === 'custom' && !state.config.selectedCategories.length) { state.error = 'Pick at least 1 category or switch to Random / All.'; state.showCatPicker = true; return render(); }
+      tone('click'); buzz(20);
+      state.players = state.players.map(p => ({ ...p, alive: true }));
+      const pair = pickImposterPair();
+      state.pair = pair; state.usedPairIds.push(pair.id);
+      const count = Math.min(state.config.imposterCount, maxImposters(state.players.length));
+      const impIds = new Set(shuffle(state.players).slice(0, count).map(p => p.id));
+      state.assignments = {};
+      state.players.forEach(p => { const imp = impIds.has(p.id); state.assignments[p.id] = { role: imp ? 'imposter' : 'normal', word: imp ? pair.imposterWord : pair.mainWord }; });
+      state.firstSpeaker = shuffle(state.players)[0].name;
+      state.round = 1; state.matchStart = Date.now(); state.revealIdx = 0; state.revealStep = 'HANDOFF';
+      state.votes = {}; state.revoteIds = null; state.revoteCount = 0; state.elimId = null; state.finalGuessText = ''; state.guessCheckMode = false; state.result = null;
+      setScreen('REVEAL');
+    }
+    function startAutoHideTimer() {
+      clearAllTimers(); state.autoHideSec = 5; state.wordHidden = false;
+      autoHideTimer = setInterval(() => { state.autoHideSec--; if (state.autoHideSec <= 0) { state.wordHidden = true; clearInterval(autoHideTimer); autoHideTimer = null; } render(); }, 1000);
+    }
+    function startDiscussionTimer() {
+      clearAllTimers(); state.discLeft = state.config.discussionSeconds; state.discPaused = false;
+      discTimer = setInterval(() => {
+        if (!state.discPaused && state.discLeft > 0) {
+          state.discLeft--; if (state.discLeft <= 5 && state.discLeft > 0) tone('tick');
+          const el = document.getElementById('disc-clock');
+          if (el) { const m = Math.floor(state.discLeft / 60), s = state.discLeft % 60; el.textContent = `${m}:${String(s).padStart(2,'0')}`; if (state.discLeft <= 10) document.getElementById('timer-ring')?.classList.add('warn'); }
+        }
+      }, 1000);
+    }
+    function finishImposterGame(winner, reason) {
+      tone('win'); buzz([40,60,80]);
+      state.result = { winner, reason, duration: Math.max(1, Math.round((Date.now() - state.matchStart) / 1000)) };
+      setScreen('RESULTS');
+    }
+
+    /* ===================== 9. RENDER ===================== */
+    function render() {
+      document.body.classList.toggle('no-anim', !state.prefs.animations);
+      const app = document.getElementById('app');
+
+      if (state.screen === 'HOME') {
+        app.innerHTML = `
+          <section class="screen" style="justify-content:space-between;padding:12px 0;">
+            <div style="text-align:center;margin-top:8px;">
+              <span class="badge">Pass The Phone Party Hub</span>
+              <h1 class="title-grad" style="margin-top:10px;">PARTY GAMES</h1>
+              <p class="muted" style="margin-top:6px;">Choose a game to play with friends</p>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;margin:12px 0;">
+              <button class="mode-card mode-imp" onclick="tone('click');setScreen('LOBBY')">
+                <div>
+                  <span class="badge" style="background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2);color:#e9d5ff;">GAME 1 · SOCIAL DEDUCTION</span>
+                  <h2 style="font-size:24px;font-weight:900;margin-top:8px;">IMPOSTER</h2>
+                  <p style="font-size:13px;color:#e2e8f0;margin-top:4px;">Find the hidden Imposter.</p>
+                </div>
+                <div style="font-size:48px;">🕵️</div>
+              </button>
+              <button class="mode-card mode-hu" onclick="tone('click');setScreen('HU_CATS')">
+                <div>
+                  <span class="badge" style="background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2);color:#a5f3fc;">GAME 2 · FOREHEAD TILT GUESS</span>
+                  <h2 style="font-size:24px;font-weight:900;margin-top:8px;">HEADS UP</h2>
+                  <p style="font-size:13px;color:#e2e8f0;margin-top:4px;">Guess the word on your forehead.</p>
+                </div>
+                <div style="font-size:48px;">📱</div>
+              </button>
+            </div>
+            <div class="grid-3">
+              <button class="chip" onclick="togglePref('sound')">Sound: ${state.prefs.sound?'ON':'OFF'}</button>
+              <button class="chip" onclick="togglePref('vibration')">Haptics: ${state.prefs.vibration?'ON':'OFF'}</button>
+              <button class="chip" onclick="togglePref('animations')">FX: ${state.prefs.animations?'ON':'OFF'}</button>
+            </div>
+          </section>`;
+        return;
+      }
+
+      if (state.screen === 'HU_CATS') {
+        const q = state.hu.catSearch.trim().toLowerCase();
+        const filteredCats = HU_CATS.filter(c => c.name.toLowerCase().includes(q));
+        app.innerHTML = `
+          <section class="screen">
+            <div class="row" style="justify-content:space-between;">
+              <button class="btn btn-ghost btn-sm" onclick="tone('click');setScreen('HOME')">← Home</button>
+              <strong style="font-size:16px;">Heads Up Categories</strong>
+              <span style="width:52px;"></span>
+            </div>
+            <input type="text" placeholder="Search category..." value="${esc(state.hu.catSearch)}"
+              oninput="state.hu.catSearch=this.value;render();const el=document.querySelector('input[placeholder^=Search]');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length);}" />
+            <div class="grid-3">
+              <button class="chip" onclick="tone('click');state.hu.selectedCats=HU_CATS.map(c=>c.id);saveJSON('hu_cfg',state.hu);render()">Select All</button>
+              <button class="chip" onclick="tone('click');state.hu.selectedCats=[shuffle(HU_CATS)[0].id];saveJSON('hu_cfg',state.hu);render()">🎲 Random</button>
+              <button class="chip" onclick="tone('click');state.hu.selectedCats=[];saveJSON('hu_cfg',state.hu);render()">Clear All</button>
+            </div>
+            ${state.error ? `<div class="err">${esc(state.error)}</div>` : ''}
+            <div class="grid-2" style="flex:1;max-height:54dvh;overflow-y:auto;align-content:start;">
+              ${filteredCats.map(c => {
+                const sel = state.hu.selectedCats.includes(c.id), cnt = HU_DB.filter(w => w.category === c.id).length;
+                return `<button class="chip ${sel?'cyan-active':''}" style="text-align:left;padding:10px;display:flex;gap:8px;align-items:center;" onclick="toggleHuCat('${c.id}')"><span style="font-size:20px;">${c.emoji}</span><div style="min-width:0;"><div style="font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.name}</div><div style="font-size:10px;color:var(--muted);">${cnt} words</div></div></button>`;
+              }).join('')}
+            </div>
+            <div class="sticky-bottom"><button class="btn btn-cyan" onclick="goHuSettings()">Next: Players &amp; Settings (${state.hu.selectedCats.length}) →</button></div>
+          </section>`;
+        return;
+      }
+
+      if (state.screen === 'HU_SETTINGS') {
+        app.innerHTML = `
+          <section class="screen">
+            <div class="row" style="justify-content:space-between;">
+              <button class="btn btn-ghost btn-sm" onclick="tone('click');setScreen('HU_CATS')">← Categories</button>
+              <strong style="font-size:16px;">Heads Up Setup</strong>
+              <span style="width:52px;"></span>
+            </div>
+            ${state.error ? `<div class="err">${esc(state.error)}</div>` : ''}
+            <div class="glass" style="display:flex;flex-direction:column;gap:8px;">
+              <span class="label" style="margin:0;">Players (${state.huPlayers.length}) — Turn Order</span>
+              <div class="row">
+                <input id="hu-new-player" type="text" maxlength="20" placeholder="Add player name..." onkeydown="if(event.key==='Enter')addHuPlayer()" />
+                <button class="btn btn-primary btn-sm" style="padding:10px 14px;" onclick="addHuPlayer()">+ Add</button>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                ${state.huPlayers.map((name, i) => `<span class="badge" style="background:rgba(255,255,255,.08);border-color:var(--border);color:#fff;padding:6px 10px;">${i+1}. ${esc(name)} <button style="background:none;border:none;color:#fda4af;cursor:pointer;font-weight:900;margin-left:4px;" onclick="removeHuPlayer(${i})">✕</button></span>`).join('')}
+              </div>
+            </div>
+            <div class="glass" style="display:flex;flex-direction:column;gap:10px;">
+              <div><span class="label">Language</span><div class="grid-4">${[['en','English'],['hi','Hindi'],['hinglish','Hinglish'],['all','Mix All']].map(([id,lbl]) => `<button class="chip ${state.hu.language===id?'active':''}" onclick="tone('click');state.hu.language='${id}';saveJSON('hu_cfg',state.hu);render()">${lbl}</button>`).join('')}</div></div>
+              <div><span class="label">Round Timer</span><div class="grid-4">${[30,60,90,120].map(sec => `<button class="chip ${state.hu.timerSeconds===sec?'active':''}" onclick="tone('click');state.hu.timerSeconds=${sec};saveJSON('hu_cfg',state.hu);render()">${sec}s</button>`).join('')}</div></div>
+              <div><span class="label">Difficulty</span><div class="grid-4">${['mixed','easy','medium','hard'].map(d => `<button class="chip ${state.hu.difficulty===d?'active':''}" onclick="tone('click');state.hu.difficulty='${d}';saveJSON('hu_cfg',state.hu);render()">${d.toUpperCase()}</button>`).join('')}</div></div>
+              <div><span class="label">Words Per Round</span><div class="grid-4">${[['random','Random'],['10','10'],['20','20'],['unlimited','∞']].map(([id,lbl]) => `<button class="chip ${state.hu.wordLimit===id?'active':''}" onclick="tone('click');state.hu.wordLimit='${id}';saveJSON('hu_cfg',state.hu);render()">${lbl}</button>`).join('')}</div></div>
+              <div class="row" style="justify-content:space-between;">
+                <span class="muted" style="font-size:12px;">Forehead Landscape Rotation</span>
+                <button class="chip ${state.hu.foreheadRotate?'cyan-active':''}" style="padding:5px 12px;" onclick="tone('click');state.hu.foreheadRotate=!state.hu.foreheadRotate;saveJSON('hu_cfg',state.hu);render()">${state.hu.foreheadRotate?'ON (90°)':'OFF'}</button>
+              </div>
+            </div>
+            <button class="btn btn-pink" onclick="beginHeadsUpSession()">Continue to Tilt Setup →</button>
+          </section>`;
+        return;
+      }
+
+      if (state.screen === 'HU_HANDOFF') {
+        const pName = state.huPlayers[state.huTurnIdx] || 'Player';
+        app.innerHTML = `<section class="screen center-box"><div style="font-size:58px;">📱</div><span class="badge">PLAYER ${state.huTurnIdx+1} OF ${state.huPlayers.length}</span><h2>Pass the phone to ${esc(pName)}</h2><p class="muted">Get ready to hold the phone horizontally on your forehead!</p><button class="btn btn-primary" onclick="tone('click');openHeadsUpSensorScreen()">I AM READY</button></section>`;
+        return;
+      }
+
+      if (state.screen === 'HU_SENSOR') {
+        const pName = state.huPlayers[state.huTurnIdx] || 'Player 1';
+        const isSecure = window.isSecureContext;
+        const proto = window.location.protocol;
+        MotionController.setCallbacks(null, (score, zone) => {
+          const meter = document.getElementById('cal-meter');
+          if (meter) {
+            const label = zone === 'DOWN' ? '⬇ TILT DOWN = CORRECT ✓' : zone === 'UP' ? '⬆ TILT UP = PASS →' : '● FOREHEAD NEUTRAL';
+            const col = zone === 'DOWN' ? '#34d399' : zone === 'UP' ? '#fb7185' : '#67e8f9';
+            meter.innerHTML = `<strong style="color:${col};font-size:14px;">${label}</strong><div class="muted" style="font-size:11px;margin-top:3px;">Events: ${state.huSensorEvents} (${state.huSensorMode}) · Z: ${state.huLastZ.toFixed(1)} · Tilt: ${score.toFixed(1)}</div>`;
+          }
+        });
+
+        app.innerHTML = `
+          <section class="screen">
+            <div class="row" style="justify-content:space-between;">
+              <button class="btn btn-ghost btn-sm" onclick="tone('click');setScreen('HU_SETTINGS')">← Settings</button>
+              <span class="badge">${esc(pName)}'s Turn</span>
+              <span style="width:52px;"></span>
+            </div>
+            <div class="glass" style="font-size:12px;display:flex;justify-content:space-between;">
+              <span><strong>${state.hu.selectedCats.length}</strong> categories · <strong>${state.hu.language.toUpperCase()}</strong></span>
+              <strong style="color:#67e8f9;">${state.hu.timerSeconds}s</strong>
+            </div>
+            ${!isSecure ? `<div class="warn-box">⚠ <strong>Sensors Blocked by Browser (${esc(proto)})</strong><br/>Chrome &amp; Safari require an <strong>https://</strong> link to read phone tilt sensors. Open via <strong>https://tiiny.host</strong> (Paste HTML) in Chrome, or play using the screen tap buttons!</div>` : ''}
+            <div class="glass" style="display:flex;flex-direction:column;gap:10px;text-align:center;">
+              <strong style="font-size:14px;">Forehead Tilt Sensor Diagnostic</strong>
+              <div id="cal-meter" class="glass" style="background:rgba(0,0,0,.45);">
+                ${state.huSensorReceiving
+                  ? `🟢 Live (${state.huSensorMode}) · Events: ${state.huSensorEvents} · Tilt phone to test!`
+                  : `🟡 Waiting for sensor data... (Events: ${state.huSensorEvents} · Mode: ${esc(proto)})`}
+              </div>
+              <div class="grid-2">
+                <button class="btn btn-cyan btn-sm" style="width:100%;" onclick="tone('click');MotionController.requestAndStart().then(()=>{MotionController.calibrateNeutral();render();})">🎯 START / CALIBRATE</button>
+                <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="tone('click');state.hu.invertTilt=!state.hu.invertTilt;saveJSON('hu_cfg',state.hu);render()">🔄 Invert (${state.hu.invertTilt?'ON':'OFF'})</button>
+              </div>
+              <div>
+                <span class="label" style="margin-bottom:4px;">Tilt Sensitivity</span>
+                <div class="grid-3">
+                  ${[[1.8,'Easy'],[2.6,'Normal'],[3.8,'Firm']].map(([th,lbl]) => `<button class="chip ${state.hu.threshold===th?'active':''}" onclick="tone('click');state.hu.threshold=${th};saveJSON('hu_cfg',state.hu);render()">${lbl}</button>`).join('')}
+                </div>
+              </div>
+            </div>
+            <div class="glass" style="font-size:12px;color:#cbd5e1;line-height:1.5;">
+              <strong>If Events stay at 0 on HTTPS:</strong> Open in <strong>Google Chrome</strong> → tap the icon left of URL → <strong>Permissions → Motion sensors → Allow</strong>.
+            </div>
+            <button class="btn btn-green" onclick="beginHeadsUpCountdown()">▶ START ROUND (3-2-1)</button>
+          </section>`;
+        return;
+      }
+
+      if (state.screen === 'HU_COUNTDOWN') {
+        const needsRot = state.hu.foreheadRotate && window.innerHeight > window.innerWidth;
+        app.innerHTML = `
+          <div class="hu-stage ${needsRot ? 'rotated' : ''}">
+            <div class="row" style="justify-content:space-between;">
+              <span class="badge">${esc(state.huPlayers[state.huTurnIdx] || 'Player')}</span>
+              <button class="btn btn-ghost btn-sm" onclick="clearAllTimers();MotionController.stopListening();setScreen('HU_SENSOR')">✕ Cancel</button>
+            </div>
+            <div class="hu-white-card">
+              <div style="font-size:15px;font-weight:800;color:#475569;letter-spacing:.08em;text-transform:uppercase;">PUT PHONE ON YOUR FOREHEAD</div>
+              <div id="hu-prep-num" style="font-size:88px;font-weight:900;color:#9333ea;line-height:1.1;">${state.huPrepSec}</div>
+              <div style="font-size:13px;color:#64748b;">Hold horizontally facing friends...</div>
+            </div>
+            <div style="height:8px;"></div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'HU_GAME') {
+        const wordObj = state.huDeck[state.huWordIdx];
+        const remSec = Math.max(0, Math.ceil((state.huEndTime - Date.now()) / 1000));
+        const m = Math.floor(remSec / 60), s = remSec % 60;
+        const needsRot = state.hu.foreheadRotate && window.innerHeight > window.innerWidth;
+        const flashCls = state.huFlash === 'ok' ? 'flash-ok' : state.huFlash === 'pass' ? 'flash-pass' : '';
+        MotionController.setCallbacks((type) => recordHeadsUpAnswer(type), null);
+
+        app.innerHTML = `
+          <div class="hu-stage ${needsRot ? 'rotated' : ''} ${flashCls}">
+            <div class="row" style="justify-content:space-between;">
+              <span class="badge" style="background:rgba(0,0,0,.4);color:#fff;">✓ ${state.huCorrect} · → ${state.huPass}</span>
+              <span id="hu-clock" style="font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;color:${remSec<=5?'#fda4af':'#22d3ee'};">${m}:${String(s).padStart(2,'0')}</span>
+              <button class="btn btn-ghost btn-sm" onclick="if(confirm('End this round?'))endHeadsUpRound()">✕ End</button>
+            </div>
+            <div class="hu-white-card">
+              ${state.huFlash === 'ok'
+                ? `<div class="hu-big-word">CORRECT! ✓</div>`
+                : state.huFlash === 'pass'
+                ? `<div class="hu-big-word">PASS! →</div>`
+                : `<div class="hu-big-word">${esc(wordObj ? wordObj.word : 'Done!')}</div>`}
+            </div>
+            <div style="text-align:center;">
+              <span id="hu-live-badge" class="badge" style="background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.15);color:#cbd5e1;">
+                ${state.huSensorReceiving ? '🟢 TILT GESTURE ACTIVE · DOWN = ✓ · UP = →' : '⚠ SENSOR BLOCKED (NEEDS HTTPS IN CHROME)'}
+              </span>
+              ${!state.huSensorReceiving ? `
+                <div id="hu-fallback-bar" class="grid-2" style="margin-top:8px;">
+                  <button class="btn btn-red btn-sm" style="width:100%;" onclick="recordHeadsUpAnswer('pass')">PASS (UP)</button>
+                  <button class="btn btn-green btn-sm" style="width:100%;" onclick="recordHeadsUpAnswer('correct')">CORRECT (DOWN)</button>
+                </div>` : ''}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === 'HU_RESULTS') {
+        const res = state.huScores[state.huScores.length - 1];
+        const hasNextPlayer = state.huTurnIdx + 1 < state.huPlayers.length;
+        app.innerHTML = `
+          <section class="screen">
+            <div class="glass" style="text-align:center;background:linear-gradient(135deg,rgba(6,182,212,.3),rgba(147,51,234,.35));">
+              <div style="font-size:44px;">🎉</div>
+              <h2 style="margin-top:6px;">${esc(res.name)}'s Round Complete!</h2>
+              <p class="muted" style="margin-top:4px;">Duration: ${res.duration}s · ${state.hu.selectedCats.length} categories</p>
+            </div>
+            <div class="grid-2">
+              <div class="glass" style="text-align:center;border-color:rgba(16,185,129,.4);"><div class="label" style="color:#6ee7b7;">CORRECT</div><div style="font-size:32px;font-weight:900;">${res.correct}</div></div>
+              <div class="glass" style="text-align:center;border-color:rgba(244,63,94,.4);"><div class="label" style="color:#fda4af;">PASSED</div><div style="font-size:32px;font-weight:900;">${res.pass}</div></div>
+              <div class="glass" style="text-align:center;"><div class="label">ATTEMPTED</div><div style="font-size:24px;font-weight:900;">${res.attempted}</div></div>
+              <div class="glass" style="text-align:center;"><div class="label">ACCURACY</div><div style="font-size:24px;font-weight:900;color:#22d3ee;">${res.accuracy}%</div></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:auto;">
+              ${hasNextPlayer
+                ? `<button class="btn btn-pink" onclick="tone('click');state.huTurnIdx++;setScreen('HU_HANDOFF')">NEXT PLAYER (${esc(state.huPlayers[state.huTurnIdx+1])}) →</button>`
+                : (state.huScores.length > 1 ? `<button class="btn btn-primary" onclick="tone('click');setScreen('HU_LEADERBOARD')">🏆 VIEW LEADERBOARD</button>` : '')}
+              <button class="btn btn-cyan" onclick="tone('click');openHeadsUpSensorScreen()">↻ PLAY AGAIN</button>
+              <div class="grid-2">
+                <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="tone('click');setScreen('HU_CATS')">🎯 CATEGORIES</button>
+                <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="tone('click');setScreen('HOME')">🏠 HOME</button>
+              </div>
+            </div>
+          </section>`;
+        return;
+      }
+
+      if (state.screen === 'HU_LEADERBOARD') {
+        const ranked = [...state.huScores].sort((a,b) => b.correct - a.correct || b.accuracy - a.accuracy);
+        app.innerHTML = `
+          <section class="screen">
+            <div style="text-align:center;"><span class="badge">MULTIPLAYER STANDINGS</span><h2 style="margin-top:8px;">🏆 Leaderboard</h2></div>
+            <div style="display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;">
+              ${ranked.map((s, idx) => {
+                let rank = idx + 1;
+                if (idx > 0 && ranked[idx-1].correct === s.correct) rank = ranked.findIndex(x => x.correct === s.correct) + 1;
+                const isTie = ranked.filter(x => x.correct === s.correct).length > 1;
+                return `<div class="player-card" style="padding:12px;"><div class="row"><span style="font-size:18px;font-weight:900;color:${rank===1?'#facc15':'#94a3b8'};width:34px;">#${rank}${isTie?'=':''}</span><div><strong style="font-size:15px;">${esc(s.name)}</strong><div class="muted" style="font-size:11px;">${s.accuracy}% accuracy · ${s.pass} pass</div></div></div><span class="badge" style="background:rgba(16,185,129,.2);border-color:rgba(16,185,129,.4);color:#6ee7b7;">${s.correct} ✓</span></div>`;
+              }).join('')}
+            </div>
+            <button class="btn btn-primary" onclick="tone('click');state.huTurnIdx=0;state.huScores=[];setScreen('HU_HANDOFF')">↻ NEW MATCH (SAME PLAYERS)</button>
+            <div class="grid-2">
+              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="tone('click');setScreen('HU_CATS')">🎯 CATEGORIES</button>
+              <button class="btn btn-ghost btn-sm" style="width:100%;" onclick="tone('click');setScreen('HOME')">🏠 HOME</button>
+            </div>
+          </section>`;
+        return;
+      }
+
+      /* ---- IMPOSTER SCREENS ---- */
+      if (state.screen === 'LOBBY') {
+        const maxImp = maxImposters(state.players.length);
+        const catSummary = state.config.categoryMode === 'random' ? '🎲 Random Category' : state.config.categoryMode === 'all' ? '🌐 All Categories Mixed' : `🎯 ${state.config.selectedCategories.length} Custom Selected`;
+        app.innerHTML = `
+          <section class="screen">
+            <div class="row" style="justify-content:space-between;"><button class="btn btn-ghost btn-sm" onclick="tone('click');setScreen('HOME')">← Home</button><strong style="font-size:16px;">Imposter Setup</strong><span style="width:52px;"></span></div>
+            ${state.error ? `<div class="err">${esc(state.error)}</div>` : ''}
+            <div class="glass" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="row" style="justify-content:space-between;"><span class="label" style="margin:0;">Players (${state.players.length}/20)</span><span class="muted" style="font-size:11px;">Min 3 players</span></div>
+              <div class="row"><input id="new-player" type="text" maxlength="20" placeholder="Add player name..." onkeydown="if(event.key==='Enter')addPlayer()" /><button class="btn btn-primary btn-sm" style="padding:10px 14px;" onclick="addPlayer()">+ Add</button></div>
+              <div style="display:flex;flex-direction:column;gap:6px;max-height:200px;overflow-y:auto;">
+                ${state.players.map((p, idx) => `<div class="player-card"><div class="row" style="flex:1;min-width:0;"><span class="muted" style="width:16px;font-weight:700;font-size:12px;">${idx+1}</span><div class="avatar" style="background:${p.grad}">${p.emoji}</div>${state.editingId === p.id ? `<input id="edit-${p.id}" type="text" maxlength="20" value="${esc(p.name)}" onkeydown="if(event.key==='Enter')saveEdit('${p.id}')" />` : `<strong style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</strong>`}</div><div class="row">${state.editingId === p.id ? `<button class="btn btn-green btn-sm" onclick="saveEdit('${p.id}')">✓</button>` : `<button class="btn btn-ghost btn-sm" onclick="state.editingId='${p.id}';render()">✎</button>`}<button class="btn btn-ghost btn-sm" onclick="removePlayer('${p.id}')">✕</button></div></div>`).join('')}
+              </div>
+            </div>
+            <div class="glass" style="display:flex;flex-direction:column;gap:10px;">
+              <div><span class="label">Imposters (Max ${maxImp})</span><div class="grid-3">${[1,2,3].map(n => `<button class="chip ${state.config.imposterCount===n?'active':''}" ${n>maxImp?'disabled':''} onclick="tone('click');state.config.imposterCount=${n};saveJSON('imp_cfg',state.config);render()">${n} ${n===1?'Imposter':'Imposters'}</button>`).join('')}</div></div>
+              <div><span class="label">Language</span><div class="grid-3">${[['en','English'],['hi','Hindi'],['hinglish','Hinglish']].map(([id,lbl]) => `<button class="chip ${state.config.language===id?'active':''}" onclick="tone('click');state.config.language='${id}';saveJSON('imp_cfg',state.config);render()">${lbl}</button>`).join('')}</div></div>
+            </div>
+            <div class="glass" style="display:flex;flex-direction:column;gap:8px;">
+              <div class="row" style="justify-content:space-between;"><span class="label" style="margin:0;">Category</span><button class="btn btn-ghost btn-sm" onclick="state.showCatPicker=!state.showCatPicker;render()">${state.showCatPicker?'Hide List ▲':'Pick Specific ▼'}</button></div>
+              <div class="grid-3">${['random','all','custom'].map(m => `<button class="chip ${state.config.categoryMode===m?'active':''}" onclick="tone('click');state.config.categoryMode='${m}';if('${m}'==='custom')state.showCatPicker=true;saveJSON('imp_cfg',state.config);render()">${m.toUpperCase()}</button>`).join('')}</div>
+              <div class="muted" style="font-size:12px;">Selected: <strong style="color:#67e8f9;">${catSummary}</strong></div>
+              ${state.showCatPicker ? `<div class="grid-2" style="max-height:190px;overflow-y:auto;margin-top:4px;">${IMP_CATS.map(c => `<button class="chip ${state.config.categoryMode==='custom'&&state.config.selectedCategories.includes(c.id)?'cyan-active':''}" style="text-align:left;padding:8px;display:flex;gap:6px;align-items:center;" onclick="toggleImpCat('${c.id}')"><span>${c.emoji}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${c.name}</span></button>`).join('')}</div>` : ''}
+            </div>
+            <div class="glass">
+              <button class="row" style="width:100%;justify-content:space-between;background:none;border:none;color:#fff;cursor:pointer;font-weight:800;font-size:13px;" onclick="state.showAdvanced=!state.showAdvanced;render()"><span>⚙ More Options (Difficulty, Rounds, Timer)</span><span>${state.showAdvanced?'▲':'▼'}</span></button>
+              ${state.showAdvanced ? `<div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;"><div><span class="label">Difficulty</span><div class="grid-4">${['mixed','easy','medium','hard'].map(d => `<button class="chip ${state.config.difficulty===d?'active':''}" onclick="tone('click');state.config.difficulty='${d}';saveJSON('imp_cfg',state.config);render()">${d.toUpperCase()}</button>`).join('')}</div></div><div><span class="label">Rounds</span><div class="grid-3">${[1,2,3].map(r => `<button class="chip ${state.config.totalRounds===r?'active':''}" onclick="tone('click');state.config.totalRounds=${r};saveJSON('imp_cfg',state.config);render()">${r} ${r===1?'Round':'Rounds'}</button>`).join('')}</div></div><div><span class="label">Discussion Timer</span><div class="grid-4">${[30,60,90,120].map(s => `<button class="chip ${state.config.discussionSeconds===s?'active':''}" onclick="tone('click');state.config.discussionSeconds=${s};saveJSON('imp_cfg',state.config);render()">${s}s</button>`).join('')}</div></div></div>` : ''}
+            </div>
+            <div class="sticky-bottom"><button class="btn btn-pink" onclick="startImposterMatch()">▶ START IMPOSTER</button></div>
+          </section>`;
+        return;
+      }
+
+      const impTop = (lbl) => `<div class="row" style="justify-content:space-between;"><span class="badge">${lbl}</span><button class="btn btn-ghost btn-sm" onclick="if(confirm('End current round and return to Lobby?')){tone('click');setScreen('LOBBY');}">✕ Exit</button></div>`;
+
+      if (state.screen === 'REVEAL') {
+        const p = state.players[state.revealIdx], cat = impCatInfo(state.pair.category), word = state.assignments[p.id].word, nextP = state.players[state.revealIdx + 1];
+        if (state.revealStep === 'HANDOFF') {
+          app.innerHTML = `<section class="screen">${impTop(`Player ${state.revealIdx+1} of ${state.players.length}`)}<div class="center-box"><div class="avatar" style="width:74px;height:74px;font-size:38px;background:${p.grad}">${p.emoji}</div><span class="badge">PASS THE PHONE</span><h2>Give the phone to ${esc(p.name)}</h2><p class="muted">Make sure nobody else is looking.</p><button class="btn btn-pink" onclick="tone('reveal');buzz(25);state.revealStep='SHOW';startAutoHideTimer();render()">👁 REVEAL MY WORD</button></div></section>`;
+        } else if (state.revealStep === 'SHOW') {
+          app.innerHTML = `<section class="screen">${impTop(`${esc(p.name)}'s Card`)}<div class="center-box"><span class="badge">Category: ${cat.emoji} ${cat.name}</span><div class="word-box">${state.wordHidden ? `<p style="font-size:18px;font-weight:800;color:#cbd5e1;">Word Hidden</p><button class="btn btn-ghost btn-sm" style="margin-top:12px;" onclick="startAutoHideTimer();render()">Tap to peek again</button>` : `<p class="muted" style="font-size:11px;letter-spacing:.12em;">YOUR WORD IS</p><div class="secret-word">${esc(word)}</div><p class="muted" style="font-size:12px;">Hiding in ${state.autoHideSec}s</p>`}</div><button class="btn btn-cyan" onclick="advanceReveal()">${nextP ? `🙈 HIDE &amp; PASS TO ${esc(nextP.name.toUpperCase())}` : '🙈 HIDE &amp; FINISH REVEAL'}</button></div></section>`;
+        } else {
+          app.innerHTML = `<section class="screen">${impTop('Ready to Play')}<div class="center-box"><div style="font-size:54px;">🕵️</div><h2>Everyone Has Their Word!</h2><div class="glass" style="width:100%;"><span class="muted" style="font-size:12px;">First Clue Speaker:</span><div style="font-size:20px;font-weight:900;color:#67e8f9;margin-top:4px;">Start with ${esc(state.firstSpeaker)}!</div></div><button class="btn btn-green" onclick="tone('click');setScreen('DISCUSSION')">START DISCUSSION</button></div></section>`;
+        }
+        return;
+      }
+
+      if (state.screen === 'DISCUSSION') {
+        const cat = impCatInfo(state.pair.category), m = Math.floor(state.discLeft / 60), s = state.discLeft % 60;
+        app.innerHTML = `<section class="screen" style="justify-content:space-between;text-align:center;">${impTop(`Round ${state.round} of ${state.config.totalRounds}`)}<div><h2>Discussion Time</h2><p style="color:var(--cyan);font-weight:700;margin-top:4px;">${cat.emoji} ${cat.name} · Start with ${esc(state.firstSpeaker)}</p></div><div style="display:flex;flex-direction:column;align-items:center;gap:12px;"><div id="timer-ring" class="timer-ring ${state.discLeft<=10?'warn':''}"><span id="disc-clock" style="font-size:40px;font-weight:900;font-variant-numeric:tabular-nums;">${m}:${String(s).padStart(2,'0')}</span></div><button class="btn btn-ghost btn-sm" onclick="state.discPaused=!state.discPaused;render()">${state.discPaused?'▶ Resume':'⏸ Pause'}</button></div><div class="glass" style="text-align:left;font-size:12px;color:#cbd5e1;line-height:1.6;">• Never say your exact word.<br/>• Give 1 short clue &amp; watch for suspicious players!</div><button class="btn btn-pink" onclick="beginVoting(null)">🗳 VOTE NOW</button></section>`;
+        return;
+      }
+
+      if (state.screen === 'VOTING') {
+        const alive = state.players.filter(p => p.alive), voter = alive[state.voterIdx], cands = state.revoteIds ? alive.filter(p => state.revoteIds.includes(p.id)) : alive;
+        if (state.voteStep === 'HANDOFF') {
+          app.innerHTML = `<section class="screen">${impTop(`Voter ${state.voterIdx+1} of ${alive.length}`)}<div class="center-box"><div style="font-size:50px;">🗳️</div>${state.revoteIds?`<span class="badge" style="color:#fcd34d;">TIE-BREAKER REVOTE</span>`:`<span class="badge">PRIVATE VOTING</span>`}<h2>Pass the phone to ${esc(voter.name)}</h2><button class="btn btn-primary" onclick="tone('click');state.voteStep='SELECT';state.selectedTarget=null;render()">TAP TO VOTE</button></div></section>`;
+        } else {
+          app.innerHTML = `<section class="screen">${impTop(`${esc(voter.name)}'s Vote`)}<h2 style="text-align:center;font-size:18px;">Who is the Imposter?</h2><div style="display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;">${cands.map(c => { const self = c.id === voter.id, sel = state.selectedTarget === c.id; return `<button class="player-card" ${self?'disabled':''} style="width:100%;cursor:${self?'not-allowed':'pointer'};opacity:${self?.35:1};border-color:${sel?'#e879f9':'var(--border)'};background:${sel?'rgba(219,39,119,.25)':'var(--card)'};" onclick="state.selectedTarget='${c.id}';render()"><div class="row"><div class="avatar" style="background:${c.grad}">${c.emoji}</div><div style="text-align:left;"><div style="font-weight:800;font-size:14px;color:#fff;">${esc(c.name)}</div>${self?`<div class="muted" style="font-size:11px;">Cannot vote for yourself</div>`:''}</div></div>${sel?`<span class="badge" style="background:#db2777;color:#fff;">Selected</span>`:''}</button>`; }).join('')}</div><button class="btn btn-pink" ${!state.selectedTarget?'disabled':''} onclick="castVote()">LOCK VOTE &amp; PASS</button></section>`;
+        }
+        return;
+      }
+
+      if (state.screen === 'VOTE_RESULTS') {
+        const elim = state.players.find(p => p.id === state.elimId), topP = state.players.find(p => p.id === state.tallies[0]?.id), elimRole = elim ? state.assignments[elim.id].role : null, canRevote = state.isTie && state.revoteCount < 1;
+        app.innerHTML = `<section class="screen">${impTop('Vote Tally')}<div style="text-align:center;"><h2>Voting Results</h2>${!state.isTie&&topP?`<p style="color:var(--cyan);font-size:13px;">Most suspected: ${esc(topP.name)}</p>`:''}</div><div style="display:flex;flex-direction:column;gap:8px;flex:1;overflow-y:auto;">${state.tallies.map(t => { const p = state.players.find(x => x.id === t.id); return `<div class="glass" style="padding:10px 12px;"><div class="row" style="justify-content:space-between;font-size:13px;"><strong>${p.emoji} ${esc(p.name)}</strong><span style="color:var(--cyan);font-weight:700;">${t.votes} votes (${t.percentage}%)</span></div><div class="bar-bg"><div class="bar-fill" style="width:${t.percentage}%"></div></div></div>`; }).join('')}</div><div class="glass" style="text-align:center;">${state.isTie ? (canRevote ? `<strong style="color:#fcd34d;">It's a Tie!</strong><p class="muted" style="margin-top:4px;">Hold a quick revote between tied players.</p>` : `<strong style="color:#fcd34d;">Still Tied — No Elimination!</strong>`) : (elim ? `<p class="muted">Eliminated</p><h2 style="margin:4px 0;">${elim.emoji} ${esc(elim.name)}</h2><span class="role-pill ${elimRole==='imposter'?'role-imp':'role-norm'}">${elimRole==='imposter'?'WAS AN IMPOSTER!':'WAS INNOCENT!'}</span>` : '')}</div>${canRevote ? `<button class="btn btn-amber" onclick="startRevote()">START TIE-BREAKER REVOTE</button>` : `<button class="btn btn-primary" onclick="afterVote()">CONTINUE</button>`}</section>`;
+        return;
+      }
+
+      if (state.screen === 'FINAL_GUESS') {
+        const imp = state.players.find(p => p.id === state.elimId), cat = impCatInfo(state.pair.category);
+        app.innerHTML = !state.guessCheckMode
+          ? `<section class="screen">${impTop('Final Guess')}<div class="center-box"><div style="font-size:50px;">🎯</div><span class="badge" style="color:#fda4af;">LAST CHANCE FOR IMPOSTERS</span><h2>${esc(imp.name)} was caught!</h2><p class="muted">Hand phone to <strong>${esc(imp.name)}</strong>. Guess the normal secret word in <strong>${cat.name}</strong>:</p><input id="final-guess-input" type="text" placeholder="Type normal secret word..." style="text-align:center;font-size:17px;font-weight:700;" /><button class="btn btn-amber" onclick="submitFinalGuess()">LOCK IN GUESS</button></div></section>`
+          : `<section class="screen">${impTop('Verify Guess')}<div class="center-box"><h2>Check Spelling / Match</h2><div class="grid-2" style="width:100%;"><div class="glass"><div class="label">Guessed</div><strong style="font-size:18px;">${esc(state.finalGuessText)}</strong></div><div class="glass"><div class="label">Actual Word</div><strong style="font-size:18px;color:#67e8f9;">${esc(state.pair.mainWord)}</strong></div></div><p class="muted">Not an exact match. Count as correct?</p><button class="btn btn-amber" onclick="finishImposterGame('imposter','Group accepted the caught Imposter\\'s guess!')">Accept as Correct (Imposters Win)</button><button class="btn btn-green" onclick="resolveWrongGuess()">Wrong Guess (Eliminate Imposter)</button></div></section>`;
+        return;
+      }
+
+      if (state.screen === 'RESULTS') {
+        const m = Math.floor(state.result.duration / 60), s = state.result.duration % 60;
+        app.innerHTML = `<section class="screen"><div class="glass" style="text-align:center;background:linear-gradient(135deg,rgba(147,51,234,.35),rgba(37,99,235,.35));"><div style="font-size:44px;">${state.result.winner==='normal'?'🏆':'😈'}</div><h2 style="margin-top:6px;">${state.result.winner==='normal'?'NORMAL PLAYERS WIN!':'IMPOSTERS WIN!'}</h2><p class="muted" style="margin-top:4px;">${esc(state.result.reason)}</p><p class="muted" style="font-size:11px;margin-top:4px;">Duration: ${m}m ${s}s</p></div><div class="grid-2"><div class="glass" style="text-align:center;border-color:rgba(16,185,129,.4);"><div style="font-size:10px;color:#6ee7b7;font-weight:800;">NORMAL WORD</div><div style="font-size:18px;font-weight:900;margin-top:4px;">${esc(state.pair.mainWord)}</div></div><div class="glass" style="text-align:center;border-color:rgba(244,63,94,.4);"><div style="font-size:10px;color:#fda4af;font-weight:800;">IMPOSTER WORD</div><div style="font-size:18px;font-weight:900;margin-top:4px;">${esc(state.pair.imposterWord)}</div></div></div><div style="display:flex;flex-direction:column;gap:6px;flex:1;overflow-y:auto;">${state.players.map(p => { const role = state.assignments[p.id].role, t = state.tallies.find(x => x.id === p.id); return `<div class="player-card"><div class="row"><span>${p.emoji}</span><strong style="font-size:13px;">${esc(p.name)}</strong>${!p.alive?`<span class="muted" style="font-size:11px;">(Out)</span>`:''}</div><div class="row">${t?`<span class="muted" style="font-size:11px;">${t.votes}v</span>`:''}<span class="role-pill ${role==='imposter'?'role-imp':'role-norm'}">${role}</span></div></div>`; }).join('')}</div><button class="btn btn-primary" onclick="startImposterMatch()">↻ PLAY AGAIN (NEW WORD)</button><div class="grid-2"><button class="btn btn-ghost btn-sm" style="width:100%;" onclick="tone('click');setScreen('LOBBY')">⚙ CHANGE SETUP</button><button class="btn btn-ghost btn-sm" style="width:100%;" onclick="tone('click');setScreen('HOME')">🏠 HOME</button></div></section>`;
+      }
+    }
+
+    /* ===================== 10. HANDLERS ===================== */
+    function toggleHuCat(id) { tone('click'); const idx = state.hu.selectedCats.indexOf(id); if (idx >= 0) state.hu.selectedCats.splice(idx, 1); else state.hu.selectedCats.push(id); saveJSON('hu_cfg', state.hu); state.error = ''; render(); }
+    function goHuSettings() { if (!state.hu.selectedCats.length) { state.error = 'Select at least 1 category.'; return render(); } tone('click'); setScreen('HU_SETTINGS'); }
+    function addHuPlayer() {
+      const inp = document.getElementById('hu-new-player'), name = (inp?.value || '').trim();
+      if (!name) { state.error = 'Enter a player name.'; return render(); }
+      if (state.huPlayers.some(n => n.toLowerCase() === name.toLowerCase())) { state.error = 'Duplicate player name.'; return render(); }
+      state.huPlayers.push(name); saveJSON('hu_players', state.huPlayers); state.error = ''; tone('click'); render();
+    }
+    function removeHuPlayer(idx) {
+      if (state.huPlayers.length <= 1) { state.error = 'Keep at least 1 player.'; return render(); }
+      state.huPlayers.splice(idx, 1); saveJSON('hu_players', state.huPlayers); state.error = ''; tone('click'); render();
+    }
+    function beginHeadsUpSession() {
+      if (!state.huPlayers.length) { state.error = 'Add at least 1 player.'; return render(); }
+      tone('click'); state.huTurnIdx = 0; state.huScores = [];
+      if (state.huPlayers.length > 1) setScreen('HU_HANDOFF');
+      else openHeadsUpSensorScreen();
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById('new-player'), name = (inp?.value || '').trim();
+      if (!name) { state.error = 'Enter a player name.'; return render(); }
+      if (state.players.length >= 20) { state.error = 'Maximum 20 players allowed.'; return render(); }
+      if (state.players.some(p => p.name.toLowerCase() === name.toLowerCase())) { state.error = 'Duplicate player names are not allowed.'; return render(); }
+      const idx = state.players.length;
+      state.players.push({ id:'p-'+Date.now()+Math.random().toString(36).slice(2,5), name, emoji:EMOJIS[idx%EMOJIS.length], grad:GRADIENTS[idx%GRADIENTS.length], alive:true });
+      saveJSON('imp_names', state.players.map(p => p.name)); state.error = ''; tone('click'); render();
+    }
+    function removePlayer(id) {
+      state.players = state.players.filter(p => p.id !== id);
+      const maxI = maxImposters(state.players.length);
+      if (state.config.imposterCount > maxI) { state.config.imposterCount = maxI; saveJSON('imp_cfg', state.config); }
+      saveJSON('imp_names', state.players.map(p => p.name)); state.error = ''; tone('click'); render();
+    }
+    function saveEdit(id) {
+      const val = (document.getElementById('edit-'+id)?.value || '').trim();
+      if (!val) { state.error = 'Name cannot be empty.'; return render(); }
+      if (state.players.some(p => p.id !== id && p.name.toLowerCase() === val.toLowerCase())) { state.error = 'Duplicate player names are not allowed.'; return render(); }
+      state.players = state.players.map(p => p.id === id ? { ...p, name: val } : p);
+      state.editingId = null; saveJSON('imp_names', state.players.map(p => p.name)); state.error = ''; tone('click'); render();
+    }
+    function toggleImpCat(id) { tone('click'); state.config.categoryMode = 'custom'; const idx = state.config.selectedCategories.indexOf(id); if (idx >= 0) state.config.selectedCategories.splice(idx, 1); else state.config.selectedCategories.push(id); saveJSON('imp_cfg', state.config); state.error = ''; render(); }
+    function advanceReveal() { clearAllTimers(); tone('click'); if (state.revealIdx + 1 >= state.players.length) state.revealStep = 'ALL_DONE'; else { state.revealIdx++; state.revealStep = 'HANDOFF'; } render(); }
+    function beginVoting(tiedIds) { tone('click'); state.votes = {}; state.voterIdx = 0; state.voteStep = 'HANDOFF'; state.revoteIds = tiedIds; state.selectedTarget = null; setScreen('VOTING'); }
+    function castVote() {
+      if (!state.selectedTarget) return;
+      tone('vote'); buzz(20);
+      const alive = state.players.filter(p => p.alive);
+      state.votes[alive[state.voterIdx].id] = state.selectedTarget;
+      if (state.voterIdx + 1 < alive.length) { state.voterIdx++; state.voteStep = 'HANDOFF'; state.selectedTarget = null; render(); return; }
+      const cands = state.revoteIds ? alive.filter(p => state.revoteIds.includes(p.id)) : alive;
+      const counts = {}; cands.forEach(c => counts[c.id] = 0);
+      const vals = Object.values(state.votes); vals.forEach(v => { if (v in counts) counts[v]++; });
+      state.tallies = cands.map(c => ({ id:c.id, votes:counts[c.id], percentage:vals.length?Math.round((counts[c.id]/vals.length)*100):0 })).sort((a,b) => b.votes - a.votes);
+      const maxV = state.tallies[0]?.votes || 0;
+      const tops = state.tallies.filter(t => t.votes === maxV && maxV > 0).map(t => t.id);
+      state.isTie = tops.length > 1;
+      state.elimId = (!state.isTie && tops.length === 1) ? tops[0] : null;
+      setScreen('VOTE_RESULTS');
+    }
+    function startRevote() { state.revoteCount++; const maxV = state.tallies[0]?.votes || 0; beginVoting(state.tallies.filter(t => t.votes === maxV).map(t => t.id)); }
+    function afterVote() {
+      tone('click');
+      if (state.isTie) {
+        if (state.round < state.config.totalRounds) { state.round++; state.revoteCount = 0; setScreen('DISCUSSION'); }
+        else finishImposterGame('imposter', 'Imposters survived all rounds after tied votes.');
+        return;
+      }
+      if (!state.elimId) return;
+      state.players = state.players.map(p => p.id === state.elimId ? { ...p, alive: false } : p);
+      if (state.assignments[state.elimId].role === 'imposter') { setScreen('FINAL_GUESS'); return; }
+      let aliveImp = 0, aliveNorm = 0;
+      state.players.forEach(p => { if (!p.alive) return; if (state.assignments[p.id].role === 'imposter') aliveImp++; else aliveNorm++; });
+      if (aliveImp >= aliveNorm) finishImposterGame('imposter', 'An innocent player was eliminated, giving Imposters majority.');
+      else if (state.round < state.config.totalRounds) { state.round++; state.revoteCount = 0; setScreen('DISCUSSION'); }
+      else finishImposterGame('imposter', 'Imposters survived until the final round ended.');
+    }
+    function submitFinalGuess() {
+      const raw = (document.getElementById('final-guess-input')?.value || '').trim();
+      if (!raw) return;
+      const clean = s => s.toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g, '');
+      if (clean(raw) === clean(state.pair.mainWord)) { finishImposterGame('imposter', 'The caught Imposter correctly guessed the secret word!'); return; }
+      state.finalGuessText = raw; state.guessCheckMode = true; render();
+    }
+    function resolveWrongGuess() {
+      const remImp = state.players.filter(p => p.alive && state.assignments[p.id].role === 'imposter').length;
+      if (remImp === 0) finishImposterGame('normal', 'All Imposters were caught and failed the final guess!');
+      else if (state.round < state.config.totalRounds) { state.round++; state.revoteCount = 0; setScreen('DISCUSSION'); }
+      else finishImposterGame('imposter', 'Another Imposter survived until the final round ended.');
+    }
+
+    render();
+  </script>
+</body>
+</html>
